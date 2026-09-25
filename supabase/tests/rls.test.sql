@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(19);
 
 -- -----------------------------------------------------------------------------
 -- Fixtures (inserted as the owner, bypassing RLS)
@@ -36,7 +36,9 @@ insert into public.students (id, national_id, full_name, halaqa_id, profile_id) 
    '00000000-0000-0000-0000-0000000000c1'),
   ('00000000-0000-0000-0000-0000000000e2', '300000002', 'طالب ثان', '00000000-0000-0000-0000-0000000000d2', null);
 
-insert into public.registration_requests (national_id, full_name) values ('300000009', 'متقدم جديد');
+insert into public.registration_requests
+  (national_id, full_name, stage, guardian_name, guardian_national_id, guardian_relation, guardian_phone)
+values ('300000009', 'متقدم جديد', 'primary', 'ولي أمر المتقدم', '900000009', 'والده', '0599000009');
 
 create function pg_temp.act_as(p_user uuid) returns void language plpgsql as $$
 begin
@@ -134,6 +136,12 @@ select is(
   (select halaqa_id from public.students where national_id = '300000009'),
   '00000000-0000-0000-0000-0000000000d1'::uuid,
   'approved applicant becomes a student in the chosen halaqa'
+);
+select results_eq(
+  $$ select stage::text, guardian_name, guardian_national_id, guardian_relation, guardian_phone
+     from public.students where national_id = '300000009' $$,
+  $$ values ('primary'::text, 'ولي أمر المتقدم'::text, '900000009'::text, 'والده'::text, '0599000009'::text) $$,
+  'approval copies stage and guardian details to the student'
 );
 reset role;
 

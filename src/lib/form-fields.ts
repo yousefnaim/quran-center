@@ -57,4 +57,4 @@ export const optionalUuid = z
 export const fullNameSchema = z
   .string({ error: "الاسم مطلوب" })
   .transform((v) => v.trim().replace(/\s+/g, " "))
-  .pipe(z.string().min(2, "الاسم قصير جداً").max(120, "الاسم طويل جداً"));
+  .pipe(z.string().min(1, "الاسم مطلوب").min(2, "الاسم قصير جداً").max(120, "الاسم طويل جداً"));

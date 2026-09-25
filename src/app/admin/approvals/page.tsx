@@ -1,4 +1,12 @@
-import { CakeIcon, ClipboardCheckIcon, IdCardIcon, PhoneIcon, UserRoundPenIcon } from "lucide-react";
+import {
+  CakeIcon,
+  ClipboardCheckIcon,
+  GraduationCapIcon,
+  IdCardIcon,
+  PhoneIcon,
+  UserRoundIcon,
+  UserRoundPenIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -12,9 +20,42 @@ import { listPendingEdits } from "@/features/profile-edits/queries";
 import { ApproveDialog, RejectRegistrationDialog } from "@/features/registrations/components/review-dialogs";
 import { listRegistrationRequests } from "@/features/registrations/queries";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { REGISTRATION_STATUS_LABELS } from "@/lib/labels";
+import { REGISTRATION_STATUS_LABELS, STAGE_LABELS } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "طلبات الاعتماد" };
+
+function DetailGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl bg-muted/50 p-3">
+      <p className="mb-2 text-xs font-semibold text-primary">{title}</p>
+      <div className="space-y-1.5">{children}</div>
+    </div>
+  );
+}
+
+function Detail({
+  icon,
+  label,
+  ltr,
+  children,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  ltr?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-muted-foreground [&_svg]:size-4" aria-hidden>
+        {icon}
+      </span>
+      <dt className="sr-only">{label}</dt>
+      <dd dir={ltr ? "ltr" : undefined} className={ltr ? "tabular" : undefined}>
+        {children}
+      </dd>
+    </div>
+  );
+}
 
 function SectionTitle({ title, count }: { title: string; count: number }) {
   return (
@@ -66,26 +107,32 @@ export default async function ApprovalsPage() {
                 </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">أُرسل {formatDateTime(request.created_at)}</p>
 
-                <dl className="mt-4 space-y-2 text-sm">
-                  <div className="flex items-center gap-2">
-                    <IdCardIcon className="size-4 text-muted-foreground" aria-hidden />
-                    <dt className="sr-only">رقم الهوية</dt>
-                    <dd dir="ltr" className="tabular">
+                <dl className="mt-4 grid gap-3 text-sm">
+                  <DetailGroup title="الطالب">
+                    <Detail icon={<IdCardIcon />} label="رقم الهوية" ltr>
                       {request.national_id}
-                    </dd>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CakeIcon className="size-4 text-muted-foreground" aria-hidden />
-                    <dt className="sr-only">تاريخ الميلاد</dt>
-                    <dd>{formatDate(request.birth_date)}</dd>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <PhoneIcon className="size-4 text-muted-foreground" aria-hidden />
-                    <dt className="sr-only">هاتف ولي الأمر</dt>
-                    <dd dir="ltr" className="tabular">
+                    </Detail>
+                    <Detail icon={<CakeIcon />} label="تاريخ الميلاد">
+                      {formatDate(request.birth_date)}
+                    </Detail>
+                    <Detail icon={<GraduationCapIcon />} label="المرحلة">
+                      {request.stage ? STAGE_LABELS[request.stage] : "—"}
+                    </Detail>
+                  </DetailGroup>
+                  <DetailGroup title="ولي الأمر">
+                    <Detail icon={<UserRoundIcon />} label="الاسم">
+                      {request.guardian_name ?? "—"}
+                      {request.guardian_relation && (
+                        <span className="text-muted-foreground"> ({request.guardian_relation})</span>
+                      )}
+                    </Detail>
+                    <Detail icon={<IdCardIcon />} label="هوية ولي الأمر" ltr>
+                      {request.guardian_national_id ?? "—"}
+                    </Detail>
+                    <Detail icon={<PhoneIcon />} label="الجوال" ltr>
                       {request.guardian_phone ?? "—"}
-                    </dd>
-                  </div>
+                    </Detail>
+                  </DetailGroup>
                 </dl>
 
                 <div className="mt-auto flex gap-2 pt-5">

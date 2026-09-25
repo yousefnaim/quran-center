@@ -106,36 +106,48 @@ export type Database = {
           birth_date: string | null;
           created_at: string;
           full_name: string;
+          guardian_name: string | null;
+          guardian_national_id: string | null;
           guardian_phone: string | null;
+          guardian_relation: string | null;
           id: string;
           national_id: string;
           rejection_reason: string | null;
           reviewed_at: string | null;
           reviewed_by: string | null;
+          stage: Database["public"]["Enums"]["study_stage"] | null;
           status: Database["public"]["Enums"]["registration_status"];
         };
         Insert: {
           birth_date?: string | null;
           created_at?: string;
           full_name: string;
+          guardian_name?: string | null;
+          guardian_national_id?: string | null;
           guardian_phone?: string | null;
+          guardian_relation?: string | null;
           id?: string;
           national_id: string;
           rejection_reason?: string | null;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
+          stage?: Database["public"]["Enums"]["study_stage"] | null;
           status?: Database["public"]["Enums"]["registration_status"];
         };
         Update: {
           birth_date?: string | null;
           created_at?: string;
           full_name?: string;
+          guardian_name?: string | null;
+          guardian_national_id?: string | null;
           guardian_phone?: string | null;
+          guardian_relation?: string | null;
           id?: string;
           national_id?: string;
           rejection_reason?: string | null;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
+          stage?: Database["public"]["Enums"]["study_stage"] | null;
           status?: Database["public"]["Enums"]["registration_status"];
         };
         Relationships: [
