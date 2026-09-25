@@ -23,17 +23,28 @@ import { createTeacherAction, updateTeacherAction } from "../actions";
 import type { TeacherOverview } from "../queries";
 
 type TeacherFormDialogProps = {
-  trigger: React.ReactNode;
+  /** Opens the dialog itself; omit when controlling it with `open`/`onOpenChange`. */
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   halaqaOptions: { id: string; name: string }[];
   teacher?: TeacherOverview;
 };
 
-export function TeacherFormDialog({ trigger, halaqaOptions, teacher }: TeacherFormDialogProps) {
-  const [open, setOpen] = useState(false);
+export function TeacherFormDialog({
+  trigger,
+  open: controlledOpen,
+  onOpenChange,
+  halaqaOptions,
+  teacher,
+}: TeacherFormDialogProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{teacher ? "تعديل بيانات المحفّظ" : "إضافة محفّظ"}</DialogTitle>

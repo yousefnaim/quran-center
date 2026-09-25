@@ -1,7 +1,7 @@
 "use client";
 
 import { KeyRoundIcon, PencilIcon, Trash2Icon, UserRoundCheckIcon } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
@@ -18,24 +18,12 @@ type Props = {
   halaqaOptions: { id: string; name: string }[];
 };
 
-function TeacherActions({
-  teacher,
-  halaqaOptions,
-}: {
-  teacher: TeacherOverview;
-  halaqaOptions: Props["halaqaOptions"];
-}) {
+function TeacherActions({ teacher, onEdit }: { teacher: TeacherOverview; onEdit: (teacher: TeacherOverview) => void }) {
   return (
     <div className="flex items-center justify-end gap-1">
-      <TeacherFormDialog
-        teacher={teacher}
-        halaqaOptions={halaqaOptions}
-        trigger={
-          <Button variant="ghost" size="icon-sm" aria-label={`تعديل ${teacher.full_name}`}>
-            <PencilIcon />
-          </Button>
-        }
-      />
+      <Button variant="ghost" size="icon-sm" aria-label={`تعديل ${teacher.full_name}`} onClick={() => onEdit(teacher)}>
+        <PencilIcon />
+      </Button>
       <ResetPasswordDialog
         teacherId={teacher.id}
         teacherName={teacher.full_name}
@@ -83,6 +71,14 @@ function HalaqatList({ halaqat }: { halaqat: TeacherOverview["halaqat"] }) {
 }
 
 export function TeachersTable({ teachers, halaqaOptions }: Props) {
+  // One edit dialog for the whole table, opened by the row itself or its edit button.
+  const [editing, setEditing] = useState<TeacherOverview | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const openEditor = useCallback((teacher: TeacherOverview) => {
+    setEditing(teacher);
+    setEditorOpen(true);
+  }, []);
+
   const columns = useMemo<DataTableColumn<TeacherOverview>[]>(
     () => [
       {
@@ -134,52 +130,61 @@ export function TeachersTable({ teachers, halaqaOptions }: Props) {
       {
         id: "actions",
         header: () => <span className="sr-only">إجراءات</span>,
-        cell: ({ row }) => <TeacherActions teacher={row.original} halaqaOptions={halaqaOptions} />,
+        cell: ({ row }) => <TeacherActions teacher={row.original} onEdit={openEditor} />,
         enableSorting: false,
         meta: { className: "w-32 text-end" },
       },
     ],
-    [halaqaOptions],
+    [openEditor],
   );
 
   return (
-    <DataTable
-      columns={columns}
-      data={teachers}
-      getRowId={(t) => t.id}
-      empty={
-        <Empty className="rounded-2xl border border-dashed bg-card">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <UserRoundCheckIcon />
-            </EmptyMedia>
-            <EmptyTitle>لا يوجد محفّظون بعد</EmptyTitle>
-            <EmptyDescription>أنشئ حساباً للمحفّظ برقم هويته وكلمة مرور.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      }
-      renderMobileCard={(teacher) => (
-        <article className="rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className="flex items-center gap-2 font-semibold">
-                <span className="truncate">{teacher.full_name}</span>
-                {!teacher.is_active && <Badge variant="destructive">موقوف</Badge>}
-              </h3>
-              <p dir="ltr" className="tabular text-end text-sm text-muted-foreground">
-                {teacher.national_id}
-              </p>
+    <>
+      <DataTable
+        columns={columns}
+        data={teachers}
+        getRowId={(t) => t.id}
+        onRowClick={openEditor}
+        empty={
+          <Empty className="rounded-2xl border border-dashed bg-card">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <UserRoundCheckIcon />
+              </EmptyMedia>
+              <EmptyTitle>لا يوجد محفّظون بعد</EmptyTitle>
+              <EmptyDescription>أنشئ حساباً للمحفّظ برقم هويته وكلمة مرور.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        }
+        renderMobileCard={(teacher) => (
+          <article className="rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="flex items-center gap-2 font-semibold">
+                  <span className="truncate">{teacher.full_name}</span>
+                  {!teacher.is_active && <Badge variant="destructive">موقوف</Badge>}
+                </h3>
+                <p dir="ltr" className="tabular text-end text-sm text-muted-foreground">
+                  {teacher.national_id}
+                </p>
+              </div>
+              <TeacherActions teacher={teacher} onEdit={openEditor} />
             </div>
-            <TeacherActions teacher={teacher} halaqaOptions={halaqaOptions} />
-          </div>
-          <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3 text-xs">
-            <HalaqatList halaqat={teacher.halaqat} />
-            <span className="shrink-0 text-muted-foreground">
-              <span className="tabular font-semibold text-foreground">{teacher.student_count}</span> طالب
-            </span>
-          </div>
-        </article>
-      )}
-    />
+            <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3 text-xs">
+              <HalaqatList halaqat={teacher.halaqat} />
+              <span className="shrink-0 text-muted-foreground">
+                <span className="tabular font-semibold text-foreground">{teacher.student_count}</span> طالب
+              </span>
+            </div>
+          </article>
+        )}
+      />
+      <TeacherFormDialog
+        teacher={editing ?? undefined}
+        open={editorOpen}
+        onOpenChange={setEditorOpen}
+        halaqaOptions={halaqaOptions}
+      />
+    </>
   );
 }

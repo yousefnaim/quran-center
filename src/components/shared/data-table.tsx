@@ -46,7 +46,31 @@ type DataTableProps<T extends RowData> = {
   empty?: React.ReactNode;
   pageSize?: number;
   getRowId?: (row: T) => string;
+  /** Makes rows (and mobile cards) open something on click or Enter, e.g. the edit dialog. */
+  onRowClick?: (row: T) => void;
 };
+
+const INTERACTIVE = "button, a, input, select, textarea, label, [role=button], [role=menuitem], [role=checkbox]";
+
+/** Click/keyboard props for an activatable row; ignores clicks meant for controls inside it. */
+function rowActivation<T>(row: T, onRowClick?: (row: T) => void) {
+  if (!onRowClick) return {};
+  return {
+    tabIndex: 0,
+    onClick: (event: React.MouseEvent<HTMLElement>) => {
+      const target = event.target as HTMLElement;
+      // Dialogs opened from a row are portaled: their events bubble through React but live outside the row.
+      if (!event.currentTarget.contains(target) || target.closest(INTERACTIVE)) return;
+      if (window.getSelection()?.toString()) return; // the user is selecting text
+      onRowClick(row);
+    },
+    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+      if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+      event.preventDefault();
+      onRowClick(row);
+    },
+  };
+}
 
 /** Sortable, paginated table with a card layout on phones. */
 export function DataTable<T extends RowData>({
@@ -56,6 +80,7 @@ export function DataTable<T extends RowData>({
   empty,
   pageSize = 25,
   getRowId,
+  onRowClick,
 }: DataTableProps<T>) {
   const table = useTable({
     features: dataTableFeatures,
@@ -109,7 +134,14 @@ export function DataTable<T extends RowData>({
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                {...rowActivation(row.original, onRowClick)}
+                className={cn(
+                  onRowClick &&
+                    "cursor-pointer focus-visible:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                )}
+              >
                 {row.getAllCells().map((cell) => (
                   <TableCell
                     key={cell.id}
@@ -127,7 +159,16 @@ export function DataTable<T extends RowData>({
       {renderMobileCard && (
         <ul className="grid gap-3 md:hidden">
           {rows.map((row) => (
-            <li key={row.id}>{renderMobileCard(row.original)}</li>
+            <li
+              key={row.id}
+              {...rowActivation(row.original, onRowClick)}
+              className={cn(
+                onRowClick &&
+                  "cursor-pointer rounded-2xl transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.99]",
+              )}
+            >
+              {renderMobileCard(row.original)}
+            </li>
           ))}
         </ul>
       )}

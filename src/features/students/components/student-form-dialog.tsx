@@ -26,7 +26,10 @@ const NO_HALAQA = "none";
 const NO_STAGE = "unset";
 
 type StudentFormDialogProps = {
-  trigger: React.ReactNode;
+  /** Opens the dialog itself; omit when controlling it with `open`/`onOpenChange`. */
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   halaqaOptions: { id: string; name: string }[];
   student?: StudentListItem;
   /** Teachers cannot change a student's national ID nor leave them without a halaqa. */
@@ -36,17 +39,21 @@ type StudentFormDialogProps = {
 
 export function StudentFormDialog({
   trigger,
+  open: controlledOpen,
+  onOpenChange,
   halaqaOptions,
   student,
   restricted,
   defaultHalaqaId,
 }: StudentFormDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
   const isEdit = Boolean(student);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEdit ? "تعديل بيانات الطالب" : "إضافة طالب جديد"}</DialogTitle>

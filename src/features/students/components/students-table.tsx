@@ -1,7 +1,7 @@
 "use client";
 
 import { PencilIcon, SearchXIcon, Trash2Icon, UsersRoundIcon } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
@@ -26,27 +26,18 @@ type StudentsTableProps = {
 
 function RowActions({
   student,
-  halaqaOptions,
   canDelete,
-  restricted,
+  onEdit,
 }: {
   student: StudentListItem;
-  halaqaOptions: StudentsTableProps["halaqaOptions"];
   canDelete?: boolean;
-  restricted?: boolean;
+  onEdit: (student: StudentListItem) => void;
 }) {
   return (
     <div className="flex items-center justify-end gap-1">
-      <StudentFormDialog
-        student={student}
-        halaqaOptions={halaqaOptions}
-        restricted={restricted}
-        trigger={
-          <Button variant="ghost" size="icon-sm" aria-label={`تعديل ${student.full_name}`}>
-            <PencilIcon />
-          </Button>
-        }
-      />
+      <Button variant="ghost" size="icon-sm" aria-label={`تعديل ${student.full_name}`} onClick={() => onEdit(student)}>
+        <PencilIcon />
+      </Button>
       {canDelete && (
         <ConfirmDialog
           title="حذف الطالب"
@@ -81,6 +72,14 @@ export function StudentsTable({
   showHalaqa = true,
   isFiltered = false,
 }: StudentsTableProps) {
+  // One edit dialog for the whole table, opened by the row itself or its edit button.
+  const [editing, setEditing] = useState<StudentListItem | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const openEditor = useCallback((student: StudentListItem) => {
+    setEditing(student);
+    setEditorOpen(true);
+  }, []);
+
   const columns = useMemo<DataTableColumn<StudentListItem>[]>(
     () => [
       {
@@ -168,19 +167,12 @@ export function StudentsTable({
       {
         id: "actions",
         header: () => <span className="sr-only">إجراءات</span>,
-        cell: ({ row }) => (
-          <RowActions
-            student={row.original}
-            halaqaOptions={halaqaOptions}
-            canDelete={canDelete}
-            restricted={restricted}
-          />
-        ),
+        cell: ({ row }) => <RowActions student={row.original} canDelete={canDelete} onEdit={openEditor} />,
         enableSorting: false,
         meta: { className: "w-24 text-end" },
       },
     ],
-    [canDelete, halaqaOptions, restricted, showHalaqa],
+    [canDelete, openEditor, showHalaqa],
   );
 
   const empty = isFiltered ? (
@@ -206,62 +198,72 @@ export function StudentsTable({
   );
 
   return (
-    <DataTable
-      columns={columns}
-      data={students}
-      getRowId={(s) => s.id}
-      empty={empty}
-      renderMobileCard={(student) => (
-        <article className="rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className="truncate font-semibold">{student.full_name}</h3>
-              <p dir="ltr" className="tabular text-end text-sm text-muted-foreground">
-                {student.national_id}
-              </p>
-            </div>
-            <RowActions student={student} halaqaOptions={halaqaOptions} canDelete={canDelete} restricted={restricted} />
-          </div>
-          <dl className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 text-xs">
-            {showHalaqa && (
-              <div className="col-span-3 flex justify-between gap-2">
-                <dt className="text-muted-foreground">الحلقة</dt>
-                <dd className="truncate font-medium">{student.halaqa?.name ?? "بدون حلقة"}</dd>
+    <>
+      <DataTable
+        columns={columns}
+        data={students}
+        getRowId={(s) => s.id}
+        onRowClick={openEditor}
+        empty={empty}
+        renderMobileCard={(student) => (
+          <article className="rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="truncate font-semibold">{student.full_name}</h3>
+                <p dir="ltr" className="tabular text-end text-sm text-muted-foreground">
+                  {student.national_id}
+                </p>
               </div>
-            )}
-            <div className="col-span-3 flex items-center gap-2">
-              <dt className="text-muted-foreground">المرحلة</dt>
-              <dd>
-                <StageBadge value={student.stage} />
-              </dd>
+              <RowActions student={student} canDelete={canDelete} onEdit={openEditor} />
             </div>
-            <div className="col-span-2 flex items-center gap-2">
-              <dt className="text-muted-foreground">الكفالة</dt>
-              <dd>
-                <SponsorshipBadge value={student.sponsorship} />
-              </dd>
-            </div>
-            <div className="flex items-center justify-end gap-1.5">
-              <dt className="text-muted-foreground">الحفظ</dt>
-              <dd className="tabular font-semibold">{formatNumber(Number(student.memorized_juz))}</dd>
-            </div>
-            <div className="col-span-3 flex justify-between gap-2 border-t pt-2">
-              <dt className="shrink-0 text-muted-foreground">ولي الأمر</dt>
-              <dd className="min-w-0 text-end">
-                <span className="font-medium">{student.guardian_name ?? "—"}</span>
-                {student.guardian_relation && (
-                  <span className="text-muted-foreground"> ({student.guardian_relation})</span>
-                )}
-                {student.guardian_national_id && (
-                  <span dir="ltr" className="tabular block text-muted-foreground">
-                    {student.guardian_national_id}
-                  </span>
-                )}
-              </dd>
-            </div>
-          </dl>
-        </article>
-      )}
-    />
+            <dl className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 text-xs">
+              {showHalaqa && (
+                <div className="col-span-3 flex justify-between gap-2">
+                  <dt className="text-muted-foreground">الحلقة</dt>
+                  <dd className="truncate font-medium">{student.halaqa?.name ?? "بدون حلقة"}</dd>
+                </div>
+              )}
+              <div className="col-span-3 flex items-center gap-2">
+                <dt className="text-muted-foreground">المرحلة</dt>
+                <dd>
+                  <StageBadge value={student.stage} />
+                </dd>
+              </div>
+              <div className="col-span-2 flex items-center gap-2">
+                <dt className="text-muted-foreground">الكفالة</dt>
+                <dd>
+                  <SponsorshipBadge value={student.sponsorship} />
+                </dd>
+              </div>
+              <div className="flex items-center justify-end gap-1.5">
+                <dt className="text-muted-foreground">الحفظ</dt>
+                <dd className="tabular font-semibold">{formatNumber(Number(student.memorized_juz))}</dd>
+              </div>
+              <div className="col-span-3 flex justify-between gap-2 border-t pt-2">
+                <dt className="shrink-0 text-muted-foreground">ولي الأمر</dt>
+                <dd className="min-w-0 text-end">
+                  <span className="font-medium">{student.guardian_name ?? "—"}</span>
+                  {student.guardian_relation && (
+                    <span className="text-muted-foreground"> ({student.guardian_relation})</span>
+                  )}
+                  {student.guardian_national_id && (
+                    <span dir="ltr" className="tabular block text-muted-foreground">
+                      {student.guardian_national_id}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            </dl>
+          </article>
+        )}
+      />
+      <StudentFormDialog
+        student={editing ?? undefined}
+        open={editorOpen}
+        onOpenChange={setEditorOpen}
+        halaqaOptions={halaqaOptions}
+        restricted={restricted}
+      />
+    </>
   );
 }
