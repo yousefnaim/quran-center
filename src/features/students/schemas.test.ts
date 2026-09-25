@@ -21,6 +21,12 @@ describe("student form", () => {
         sponsorship: "candidate",
         memorizedJuz: "2.5",
         halaqaId: HALAQA_ID,
+        guardianName: " محمد  أحمد ",
+        guardianNationalId: "٩٠٣٥١١٧٢٣",
+        guardianRelation: "والده",
+        stage: "secondary",
+        lastRecitationJuz: "29",
+        lastAchievement: "الملك",
       }),
     );
 
@@ -33,6 +39,12 @@ describe("student form", () => {
       sponsorship: "candidate",
       memorized_juz: 2.5,
       halaqa_id: HALAQA_ID,
+      guardian_name: "محمد  أحمد",
+      guardian_national_id: "903511723",
+      guardian_relation: "والده",
+      stage: "secondary",
+      last_recitation_juz: 29,
+      last_achievement: "الملك",
     });
   });
 
@@ -45,6 +57,12 @@ describe("student form", () => {
       sponsorship: "none",
       memorizedJuz: 0,
       halaqaId: null,
+      guardianName: null,
+      guardianNationalId: null,
+      guardianRelation: null,
+      stage: null,
+      lastRecitationJuz: null,
+      lastAchievement: null,
     });
   });
 
@@ -55,6 +73,10 @@ describe("student form", () => {
     ["birthDate", "2999-01-01"],
     ["halaqaId", "not-a-uuid"],
     ["sponsorship", "vip"],
+    ["stage", "university"],
+    ["guardianNationalId", "9032119701"],
+    ["lastRecitationJuz", "0"],
+    ["lastRecitationJuz", "2.5"],
   ])("rejects invalid %s = %j", (field, value) => {
     const result = parseStudentForm(form({ fullName: "علي", nationalId: "123456789", [field]: value }));
     expect(result.success).toBe(false);

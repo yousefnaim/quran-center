@@ -11,6 +11,7 @@ import { formatNumber } from "@/lib/format";
 import { deleteStudentAction } from "../actions";
 import type { StudentListItem } from "../queries";
 import { SponsorshipBadge } from "./sponsorship-badge";
+import { StageBadge } from "./stage-badge";
 import { StudentFormDialog } from "./student-form-dialog";
 
 type StudentsTableProps = {
@@ -120,6 +121,12 @@ export function StudentsTable({
           ]
         : []),
       {
+        accessorKey: "stage",
+        header: "المرحلة",
+        cell: ({ row }) => <StageBadge value={row.original.stage} />,
+        meta: { className: "text-center" },
+      },
+      {
         accessorKey: "sponsorship",
         header: "الكفالة",
         cell: ({ row }) => <SponsorshipBadge value={row.original.sponsorship} />,
@@ -196,6 +203,12 @@ export function StudentsTable({
                 <dd className="truncate font-medium">{student.halaqa?.name ?? "بدون حلقة"}</dd>
               </div>
             )}
+            <div className="col-span-3 flex items-center gap-2">
+              <dt className="text-muted-foreground">المرحلة</dt>
+              <dd>
+                <StageBadge value={student.stage} />
+              </dd>
+            </div>
             <div className="col-span-2 flex items-center gap-2">
               <dt className="text-muted-foreground">الكفالة</dt>
               <dd>

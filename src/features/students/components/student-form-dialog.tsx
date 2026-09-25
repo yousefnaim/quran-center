@@ -18,11 +18,12 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFormAction } from "@/hooks/use-form-action";
 import type { ActionResult } from "@/lib/action-result";
-import { SPONSORSHIP_LABELS, SPONSORSHIP_VALUES } from "@/lib/labels";
+import { GUARDIAN_RELATIONS, SPONSORSHIP_LABELS, SPONSORSHIP_VALUES, STAGE_LABELS, STAGE_VALUES } from "@/lib/labels";
 import { createStudentAction, updateStudentAction } from "../actions";
 import type { StudentListItem } from "../queries";
 
 const NO_HALAQA = "none";
+const NO_STAGE = "unset";
 
 type StudentFormDialogProps = {
   trigger: React.ReactNode;
@@ -46,7 +47,7 @@ export function StudentFormDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEdit ? "تعديل بيانات الطالب" : "إضافة طالب جديد"}</DialogTitle>
           <DialogDescription>
@@ -78,17 +79,46 @@ type StudentFormProps = {
   onDone: () => void;
 };
 
+function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="grid gap-4 sm:grid-cols-2">
+      <legend className="mb-3 w-full border-b pb-2 text-sm font-semibold text-primary">{title}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
 function StudentForm({ action, student, halaqaOptions, restricted, defaultHalaqaId, onDone }: StudentFormProps) {
   const { onSubmit, pending, errorFor } = useFormAction(action, { onSuccess: onDone });
   const [halaqaId, setHalaqaId] = useState(
     student?.halaqa_id ?? defaultHalaqaId ?? (restricted ? (halaqaOptions[0]?.id ?? NO_HALAQA) : NO_HALAQA),
   );
   const [sponsorship, setSponsorship] = useState<string>(student?.sponsorship ?? "none");
+  const [stage, setStage] = useState<string>(student?.stage ?? NO_STAGE);
   const today = new Date().toISOString().slice(0, 10);
 
+  const text = (
+    name: string,
+    label: string,
+    value: string | null | undefined,
+    extra?: React.ComponentProps<typeof Input>,
+  ) => (
+    <FormField id={name} label={label} error={errorFor(name)}>
+      <Input
+        id={name}
+        name={name}
+        defaultValue={value ?? ""}
+        autoComplete="off"
+        {...extra}
+        {...invalidProps(name, errorFor(name))}
+      />
+    </FormField>
+  );
+  const ltr = { dir: "ltr", className: "tabular text-start" } as const;
+
   return (
-    <form onSubmit={onSubmit} noValidate>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
+      <FormSection title="بيانات الطالب">
         <FormField id="fullName" label="اسم الطالب" error={errorFor("fullName")} required className="sm:col-span-2">
           <Input
             id="fullName"
@@ -113,66 +143,31 @@ function StudentForm({ action, student, halaqaOptions, restricted, defaultHalaqa
             defaultValue={student?.national_id}
             inputMode="numeric"
             maxLength={9}
-            dir="ltr"
-            className="tabular text-start"
             readOnly={restricted && Boolean(student)}
             required
+            {...ltr}
             {...invalidProps("nationalId", errorFor("nationalId"))}
           />
         </FormField>
 
-        <FormField id="birthDate" label="تاريخ الميلاد" error={errorFor("birthDate")}>
-          <Input
-            id="birthDate"
-            name="birthDate"
-            type="date"
-            max={today}
-            defaultValue={student?.birth_date ?? ""}
-            dir="ltr"
-            className="text-start"
-            {...invalidProps("birthDate", errorFor("birthDate"))}
-          />
-        </FormField>
+        {text("birthDate", "تاريخ الميلاد", student?.birth_date, {
+          type: "date",
+          max: today,
+          dir: "ltr",
+          className: "text-start",
+        })}
 
-        <FormField id="guardianPhone" label="هاتف ولي الأمر" error={errorFor("guardianPhone")}>
-          <Input
-            id="guardianPhone"
-            name="guardianPhone"
-            type="tel"
-            inputMode="tel"
-            defaultValue={student?.guardian_phone ?? ""}
-            dir="ltr"
-            className="tabular text-start"
-            {...invalidProps("guardianPhone", errorFor("guardianPhone"))}
-          />
-        </FormField>
-
-        <FormField id="memorizedJuz" label="إجمالي الحفظ (أجزاء)" error={errorFor("memorizedJuz")}>
-          <Input
-            id="memorizedJuz"
-            name="memorizedJuz"
-            type="number"
-            min={0}
-            max={30}
-            step={0.5}
-            defaultValue={student ? Number(student.memorized_juz) : 0}
-            dir="ltr"
-            className="tabular text-start"
-            {...invalidProps("memorizedJuz", errorFor("memorizedJuz"))}
-          />
-        </FormField>
-
-        <FormField id="halaqaId" label="الحلقة" error={errorFor("halaqaId")} required={restricted}>
-          <input type="hidden" name="halaqaId" value={halaqaId === NO_HALAQA ? "" : halaqaId} />
-          <Select value={halaqaId} onValueChange={setHalaqaId}>
-            <SelectTrigger id="halaqaId" className="w-full" {...invalidProps("halaqaId", errorFor("halaqaId"))}>
-              <SelectValue placeholder="اختر الحلقة" />
+        <FormField id="stage" label="المرحلة" error={errorFor("stage")}>
+          <input type="hidden" name="stage" value={stage === NO_STAGE ? "" : stage} />
+          <Select value={stage} onValueChange={setStage}>
+            <SelectTrigger id="stage" className="w-full">
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {!restricted && <SelectItem value={NO_HALAQA}>بدون حلقة</SelectItem>}
-              {halaqaOptions.map((h) => (
-                <SelectItem key={h.id} value={h.id}>
-                  {h.name}
+              <SelectItem value={NO_STAGE}>غير محددة</SelectItem>
+              {STAGE_VALUES.map((value) => (
+                <SelectItem key={value} value={value}>
+                  {STAGE_LABELS[value]}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -194,9 +189,68 @@ function StudentForm({ action, student, halaqaOptions, restricted, defaultHalaqa
             </SelectContent>
           </Select>
         </FormField>
-      </div>
+      </FormSection>
 
-      <DialogFooter className="mt-6">
+      <FormSection title="الحلقة والحفظ">
+        <FormField
+          id="halaqaId"
+          label="الحلقة"
+          error={errorFor("halaqaId")}
+          required={restricted}
+          className="sm:col-span-2"
+        >
+          <input type="hidden" name="halaqaId" value={halaqaId === NO_HALAQA ? "" : halaqaId} />
+          <Select value={halaqaId} onValueChange={setHalaqaId}>
+            <SelectTrigger id="halaqaId" className="w-full" {...invalidProps("halaqaId", errorFor("halaqaId"))}>
+              <SelectValue placeholder="اختر الحلقة" />
+            </SelectTrigger>
+            <SelectContent>
+              {!restricted && <SelectItem value={NO_HALAQA}>بدون حلقة</SelectItem>}
+              {halaqaOptions.map((h) => (
+                <SelectItem key={h.id} value={h.id}>
+                  {h.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormField>
+
+        {text("memorizedJuz", "إجمالي الحفظ (عدد الأجزاء)", String(student ? Number(student.memorized_juz) : 0), {
+          type: "number",
+          min: 0,
+          max: 30,
+          step: 0.5,
+          ...ltr,
+        })}
+        {text("lastRecitationJuz", "آخر سرد (رقم الجزء)", student?.last_recitation_juz?.toString(), {
+          type: "number",
+          min: 1,
+          max: 30,
+          step: 1,
+          ...ltr,
+        })}
+        {text("lastAchievement", "آخر إنجاز (السورة)", student?.last_achievement, {
+          placeholder: "مثال: الملك",
+        })}
+      </FormSection>
+
+      <FormSection title="ولي الأمر">
+        {text("guardianName", "اسم ولي الأمر", student?.guardian_name)}
+        {text("guardianNationalId", "هوية ولي الأمر", student?.guardian_national_id, {
+          inputMode: "numeric",
+          maxLength: 9,
+          ...ltr,
+        })}
+        {text("guardianRelation", "صلة القرابة", student?.guardian_relation, { list: "guardian-relations" })}
+        <datalist id="guardian-relations">
+          {GUARDIAN_RELATIONS.map((r) => (
+            <option key={r} value={r} />
+          ))}
+        </datalist>
+        {text("guardianPhone", "هاتف ولي الأمر", student?.guardian_phone, { type: "tel", inputMode: "tel", ...ltr })}
+      </FormSection>
+
+      <DialogFooter>
         <Button type="button" variant="outline" onClick={onDone} disabled={pending}>
           إلغاء
         </Button>

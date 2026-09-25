@@ -30,6 +30,12 @@ export async function GET(request: NextRequest) {
       memorized_juz: Number(s.memorized_juz),
       halaqaName: s.halaqa?.name ?? null,
       teacherNames: s.halaqa_id ? (teachersByHalaqa.get(s.halaqa_id) ?? []) : [],
+      stage: s.stage,
+      guardian_name: s.guardian_name,
+      guardian_national_id: s.guardian_national_id,
+      guardian_relation: s.guardian_relation,
+      last_recitation_juz: s.last_recitation_juz,
+      last_achievement: s.last_achievement,
     })),
     title,
   );

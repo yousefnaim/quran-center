@@ -20,7 +20,7 @@ export default async function AdminStudentsPage({ searchParams }: PageProps<"/ad
   const exportQuery = new URLSearchParams(
     Object.entries(filters).filter((entry): entry is [string, string] => Boolean(entry[1])),
   ).toString();
-  const isFiltered = Boolean(filters.q || filters.halaqa || filters.sponsorship);
+  const isFiltered = Boolean(filters.q || filters.halaqa || filters.sponsorship || filters.stage);
 
   return (
     <div className="space-y-6">

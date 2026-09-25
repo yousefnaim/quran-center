@@ -16,7 +16,7 @@ export default async function TeacherStudentsPage({ searchParams }: PageProps<"/
   const filters = parseStudentFilters(await searchParams);
   // Both queries are scoped by RLS to the teacher's own halaqat.
   const [students, halaqaOptions] = await Promise.all([listStudents(filters), listHalaqaOptions()]);
-  const isFiltered = Boolean(filters.q || filters.halaqa || filters.sponsorship);
+  const isFiltered = Boolean(filters.q || filters.halaqa || filters.sponsorship || filters.stage);
 
   return (
     <div className="space-y-6">

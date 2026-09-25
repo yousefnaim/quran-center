@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 
-import { APP_NAME, APP_SUBTITLE, SPONSORSHIP_LABELS } from "@/lib/labels";
+import { APP_NAME, APP_SUBTITLE, SPONSORSHIP_LABELS, STAGE_LABELS } from "@/lib/labels";
 
 export type StudentExportRow = {
   full_name: string;
@@ -11,6 +11,12 @@ export type StudentExportRow = {
   memorized_juz: number;
   halaqaName: string | null;
   teacherNames: string[];
+  stage: keyof typeof STAGE_LABELS | null;
+  guardian_name: string | null;
+  guardian_national_id: string | null;
+  guardian_relation: string | null;
+  last_recitation_juz: number | null;
+  last_achievement: string | null;
 };
 
 export type HalaqaExportRow = {
@@ -98,9 +104,15 @@ export async function buildStudentsWorkbook(rows: StudentExportRow[], title = "�
       { header: "الحلقة", key: "halaqa", width: 28 },
       { header: "المحفّظ", key: "teachers", width: 30 },
       { header: "تاريخ الميلاد", key: "birth_date", width: 14, numeric: true },
-      { header: "هاتف ولي الأمر", key: "guardian_phone", width: 16, numeric: true },
+      { header: "المرحلة", key: "stage", width: 12, numeric: true },
       { header: "الكفالة", key: "sponsorship", width: 11, numeric: true },
       { header: "إجمالي الحفظ (أجزاء)", key: "memorized_juz", width: 18, numeric: true },
+      { header: "آخر سرد (جزء)", key: "last_recitation_juz", width: 13, numeric: true },
+      { header: "آخر إنجاز", key: "last_achievement", width: 14 },
+      { header: "اسم ولي الأمر", key: "guardian_name", width: 28 },
+      { header: "هوية ولي الأمر", key: "guardian_national_id", width: 14, numeric: true },
+      { header: "صلة القرابة", key: "guardian_relation", width: 11, numeric: true },
+      { header: "هاتف ولي الأمر", key: "guardian_phone", width: 16, numeric: true },
     ],
     rows.map((row, i) => ({
       index: i + 1,
@@ -110,9 +122,15 @@ export async function buildStudentsWorkbook(rows: StudentExportRow[], title = "�
       halaqa: row.halaqaName ?? "بدون حلقة",
       teachers: row.teacherNames.join("، ") || "—",
       birth_date: row.birth_date ?? "—",
-      guardian_phone: row.guardian_phone ?? "—",
+      stage: row.stage ? STAGE_LABELS[row.stage] : "—",
       sponsorship: SPONSORSHIP_LABELS[row.sponsorship],
       memorized_juz: Number(row.memorized_juz),
+      last_recitation_juz: row.last_recitation_juz ?? "—",
+      last_achievement: row.last_achievement ?? "—",
+      guardian_name: row.guardian_name ?? "—",
+      guardian_national_id: row.guardian_national_id ?? "—",
+      guardian_relation: row.guardian_relation ?? "—",
+      guardian_phone: row.guardian_phone ?? "—",
     })),
   );
   return Buffer.from(await workbook.xlsx.writeBuffer());

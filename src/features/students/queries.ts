@@ -20,6 +20,7 @@ export async function listStudents(filters: Partial<StudentFilters> = {}): Promi
   if (filters.halaqa === "none") query = query.is("halaqa_id", null);
   else if (filters.halaqa) query = query.eq("halaqa_id", filters.halaqa);
   if (filters.sponsorship) query = query.eq("sponsorship", filters.sponsorship);
+  if (filters.stage) query = query.eq("stage", filters.stage);
   if (filters.q) query = query.or(`full_name.ilike.%${filters.q}%,national_id.like.%${filters.q}%`);
 
   const { data, error } = await query;

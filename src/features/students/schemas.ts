@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { fullNameSchema, optionalBirthDate, optionalPhone, optionalUuid } from "@/lib/form-fields";
-import { SPONSORSHIP_VALUES } from "@/lib/labels";
+import { fullNameSchema, optionalBirthDate, optionalPhone, optionalText, optionalUuid } from "@/lib/form-fields";
+import { SPONSORSHIP_VALUES, STAGE_VALUES } from "@/lib/labels";
 import { nationalIdSchema, normalizeDigits } from "@/lib/national-id";
 
 export const memorizedJuzSchema = z
@@ -15,6 +15,23 @@ export const memorizedJuzSchema = z
       .refine((v) => Number.isInteger(v * 2), "استخدم أجزاء كاملة أو أنصاف (مثل 2.5)"),
   );
 
+const optionalGuardianId = z
+  .string()
+  .optional()
+  .nullable()
+  .transform((v) => (v ? normalizeDigits(v) : ""))
+  .pipe(
+    z
+      .string()
+      .regex(/^([0-9]{9})?$/, "هوية ولي الأمر يجب أن تتكون من 9 أرقام")
+      .transform((v) => (v === "" ? null : v)),
+  );
+
+const optionalJuzNumber = z
+  .union([z.string(), z.number(), z.null(), z.undefined()])
+  .transform((v) => (v === null || v === undefined || v === "" ? null : Number(normalizeDigits(String(v)))))
+  .pipe(z.number({ error: "أدخل رقم جزء" }).int("رقم الجزء عدد صحيح").min(1, "من 1").max(30, "إلى 30").nullable());
+
 export const studentFormSchema = z.object({
   fullName: fullNameSchema,
   nationalId: nationalIdSchema,
@@ -23,6 +40,16 @@ export const studentFormSchema = z.object({
   sponsorship: z.enum(SPONSORSHIP_VALUES, { error: "اختر حالة الكفالة" }),
   memorizedJuz: memorizedJuzSchema,
   halaqaId: optionalUuid,
+  guardianName: optionalText(120, "اسم ولي الأمر طويل جداً"),
+  guardianNationalId: optionalGuardianId,
+  guardianRelation: optionalText(30, "صلة القرابة طويلة جداً"),
+  stage: z
+    .enum(STAGE_VALUES, { error: "اختر المرحلة" })
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  lastRecitationJuz: optionalJuzNumber,
+  lastAchievement: optionalText(60, "النص طويل جداً"),
 });
 
 export type StudentFormValues = z.input<typeof studentFormSchema>;
@@ -37,6 +64,12 @@ export function parseStudentForm(formData: FormData) {
     sponsorship: formData.get("sponsorship") || "none",
     memorizedJuz: formData.get("memorizedJuz"),
     halaqaId: formData.get("halaqaId"),
+    guardianName: formData.get("guardianName"),
+    guardianNationalId: formData.get("guardianNationalId"),
+    guardianRelation: formData.get("guardianRelation"),
+    stage: formData.get("stage") || null,
+    lastRecitationJuz: formData.get("lastRecitationJuz"),
+    lastAchievement: formData.get("lastAchievement"),
   });
 }
 
@@ -49,6 +82,12 @@ export function toStudentRow(input: StudentInput) {
     sponsorship: input.sponsorship,
     memorized_juz: input.memorizedJuz,
     halaqa_id: input.halaqaId,
+    guardian_name: input.guardianName,
+    guardian_national_id: input.guardianNationalId,
+    guardian_relation: input.guardianRelation,
+    stage: input.stage,
+    last_recitation_juz: input.lastRecitationJuz,
+    last_achievement: input.lastAchievement,
   };
 }
 
@@ -75,6 +114,12 @@ export const studentFiltersSchema = z.object({
         ? (v as (typeof SPONSORSHIP_VALUES)[number])
         : undefined,
     ),
+  stage: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (STAGE_VALUES as readonly string[]).includes(v ?? "") ? (v as (typeof STAGE_VALUES)[number]) : undefined,
+    ),
 });
 
 export type StudentFilters = z.output<typeof studentFiltersSchema>;
@@ -86,5 +131,6 @@ export function parseStudentFilters(params: Record<string, string | string[] | u
     q: first(params.q),
     halaqa: first(params.halaqa),
     sponsorship: first(params.sponsorship),
+    stage: first(params.stage),
   });
 }

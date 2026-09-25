@@ -21,6 +21,12 @@ describe("students workbook", () => {
         memorized_juz: 3.5,
         halaqaName: "حلقة علي بن أبي طالب",
         teacherNames: ["خليل", "باسم"],
+        stage: "preparatory",
+        guardian_name: "محمد أحمد",
+        guardian_national_id: "903511723",
+        guardian_relation: "والده",
+        last_recitation_juz: 29,
+        last_achievement: "الملك",
       },
     ]);
     const sheet = await firstSheet(buffer);
@@ -32,8 +38,13 @@ describe("students workbook", () => {
     // National IDs stay text so leading zeros survive.
     expect(row.getCell(3).value).toBe("012345678");
     expect(row.getCell(5).value).toBe("خليل، باسم");
+    expect(row.getCell(7).value).toBe("الإعدادي");
     expect(row.getCell(8).value).toBe("مكفول");
     expect(row.getCell(9).value).toBe(3.5);
+    expect(row.getCell(10).value).toBe(29);
+    expect(row.getCell(11).value).toBe("الملك");
+    expect(row.getCell(13).value).toBe("903511723");
+    expect(row.getCell(15).value).toBe("—");
     expect(sheet.rowCount).toBe(4);
   });
 

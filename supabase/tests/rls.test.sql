@@ -113,10 +113,15 @@ reset role;
 -- -----------------------------------------------------------------------------
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 
-select is((select count(*)::int from public.students), 3, 'admin sees every student');
+-- Scoped to the fixtures so the test holds on a database with real data.
+select is(
+  (select count(*)::int from public.students where national_id like '30000000_'),
+  3,
+  'admin sees every student'
+);
 select is(
   (select (public.admin_dashboard_stats() ->> 'pending_registrations')::int),
-  1,
+  (select count(*)::int from public.registration_requests where status = 'pending'),
   'admin dashboard counts pending registrations'
 );
 select lives_ok(

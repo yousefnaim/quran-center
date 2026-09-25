@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { SPONSORSHIP_LABELS, SPONSORSHIP_VALUES } from "@/lib/labels";
+import { SPONSORSHIP_LABELS, SPONSORSHIP_VALUES, STAGE_LABELS, STAGE_VALUES } from "@/lib/labels";
 
 const ALL = "all";
 
@@ -43,7 +43,8 @@ export function StudentsToolbar({ halaqaOptions, allowUnassigned = true }: Stude
 
   useEffect(() => () => clearTimeout(debounce.current), []);
 
-  const hasFilters = searchParams.has("q") || searchParams.has("halaqa") || searchParams.has("sponsorship");
+  const hasFilters =
+    searchParams.has("q") || searchParams.has("halaqa") || searchParams.has("sponsorship") || searchParams.has("stage");
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-soft ring-1 ring-border sm:flex-row sm:flex-wrap sm:items-center">
@@ -83,6 +84,20 @@ export function StudentsToolbar({ halaqaOptions, allowUnassigned = true }: Stude
           {SPONSORSHIP_VALUES.map((value) => (
             <SelectItem key={value} value={value}>
               {value === "none" ? "بدون كفالة" : SPONSORSHIP_LABELS[value]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select value={searchParams.get("stage") ?? ALL} onValueChange={(v) => update("stage", v)}>
+        <SelectTrigger className="w-full sm:w-36" aria-label="المرحلة">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>كل المراحل</SelectItem>
+          {STAGE_VALUES.map((value) => (
+            <SelectItem key={value} value={value}>
+              {STAGE_LABELS[value]}
             </SelectItem>
           ))}
         </SelectContent>

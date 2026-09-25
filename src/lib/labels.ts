@@ -21,6 +21,25 @@ export const SPONSORSHIP_LABELS: Record<Sponsorship, string> = {
 
 export const SPONSORSHIP_VALUES = ["none", "candidate", "sponsored"] as const satisfies readonly Sponsorship[];
 
+type StudyStage = Database["public"]["Enums"]["study_stage"];
+
+export const STAGE_LABELS: Record<StudyStage, string> = {
+  primary: "الإبتدائي",
+  preparatory: "الإعدادي",
+  secondary: "الثانوية",
+  dropped_out: "منقطع",
+};
+
+export const STAGE_VALUES = [
+  "primary",
+  "preparatory",
+  "secondary",
+  "dropped_out",
+] as const satisfies readonly StudyStage[];
+
+/** Suggestions for the free-text guardian relation field. */
+export const GUARDIAN_RELATIONS = ["والده", "والدته", "جده", "جدته", "عمه", "عمته", "خاله", "خالته", "أخوه"] as const;
+
 export const REGISTRATION_STATUS_LABELS: Record<RegistrationStatus, string> = {
   pending: "بانتظار الاعتماد",
   approved: "معتمد",

@@ -154,13 +154,19 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           full_name: string;
+          guardian_name: string | null;
+          guardian_national_id: string | null;
           guardian_phone: string | null;
+          guardian_relation: string | null;
           halaqa_id: string | null;
           id: string;
+          last_achievement: string | null;
+          last_recitation_juz: number | null;
           memorized_juz: number;
           national_id: string;
           profile_id: string | null;
           sponsorship: Database["public"]["Enums"]["sponsorship_status"];
+          stage: Database["public"]["Enums"]["study_stage"] | null;
           updated_at: string;
         };
         Insert: {
@@ -168,13 +174,19 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           full_name: string;
+          guardian_name?: string | null;
+          guardian_national_id?: string | null;
           guardian_phone?: string | null;
+          guardian_relation?: string | null;
           halaqa_id?: string | null;
           id?: string;
+          last_achievement?: string | null;
+          last_recitation_juz?: number | null;
           memorized_juz?: number;
           national_id: string;
           profile_id?: string | null;
           sponsorship?: Database["public"]["Enums"]["sponsorship_status"];
+          stage?: Database["public"]["Enums"]["study_stage"] | null;
           updated_at?: string;
         };
         Update: {
@@ -182,13 +194,19 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           full_name?: string;
+          guardian_name?: string | null;
+          guardian_national_id?: string | null;
           guardian_phone?: string | null;
+          guardian_relation?: string | null;
           halaqa_id?: string | null;
           id?: string;
+          last_achievement?: string | null;
+          last_recitation_juz?: number | null;
           memorized_juz?: number;
           national_id?: string;
           profile_id?: string | null;
           sponsorship?: Database["public"]["Enums"]["sponsorship_status"];
+          stage?: Database["public"]["Enums"]["study_stage"] | null;
           updated_at?: string;
         };
         Relationships: [
@@ -315,6 +333,7 @@ export type Database = {
       app_role: "admin" | "teacher" | "student";
       registration_status: "pending" | "approved" | "rejected";
       sponsorship_status: "none" | "candidate" | "sponsored";
+      study_stage: "primary" | "preparatory" | "secondary" | "dropped_out";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -425,6 +444,7 @@ export const Constants = {
       app_role: ["admin", "teacher", "student"],
       registration_status: ["pending", "approved", "rejected"],
       sponsorship_status: ["none", "candidate", "sponsored"],
+      study_stage: ["primary", "preparatory", "secondary", "dropped_out"],
     },
   },
 } as const;
