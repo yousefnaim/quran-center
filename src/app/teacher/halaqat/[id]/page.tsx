@@ -1,0 +1,59 @@
+import { ArrowRightIcon, PlusIcon } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+
+import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
+import { getHalaqa, listHalaqaOptions } from "@/features/halaqat/queries";
+import { StudentFormDialog } from "@/features/students/components/student-form-dialog";
+import { StudentsTable } from "@/features/students/components/students-table";
+import { listStudents } from "@/features/students/queries";
+
+export const metadata: Metadata = { title: "الحلقة" };
+
+export default async function TeacherHalaqaPage({ params }: PageProps<"/teacher/halaqat/[id]">) {
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+
+  // RLS returns nothing for halaqat the teacher is not assigned to.
+  const [halaqa, students, halaqaOptions] = await Promise.all([
+    getHalaqa(id),
+    listStudents({ halaqa: id }),
+    listHalaqaOptions(),
+  ]);
+  if (!halaqa) notFound();
+
+  const coTeachers = halaqa.teachers.map((t) => t.full_name).join("، ");
+
+  return (
+    <div className="space-y-6">
+      <Button asChild variant="ghost" size="sm" className="-ms-2 text-muted-foreground">
+        <Link href="/teacher">
+          <ArrowRightIcon data-icon="inline-start" />
+          حلقاتي
+        </Link>
+      </Button>
+      <PageHeader
+        title={halaqa.name}
+        count={students.length}
+        description={coTeachers ? `المحفّظون: ${coTeachers}` : undefined}
+        actions={
+          <StudentFormDialog
+            restricted
+            halaqaOptions={halaqaOptions}
+            defaultHalaqaId={halaqa.id}
+            trigger={
+              <Button variant="gold">
+                <PlusIcon data-icon="inline-start" />
+                طالب جديد
+              </Button>
+            }
+          />
+        }
+      />
+      <StudentsTable students={students} halaqaOptions={halaqaOptions} restricted showHalaqa={false} />
+    </div>
+  );
+}

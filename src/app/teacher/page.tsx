@@ -1,0 +1,51 @@
+import { BookOpenTextIcon, UsersRoundIcon } from "lucide-react";
+import type { Metadata } from "next";
+
+import { PageHeader } from "@/components/shared/page-header";
+import { StatCard } from "@/components/shared/stat-card";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { requireRole } from "@/features/auth/session";
+import { HalaqaCard } from "@/features/halaqat/components/halaqa-card";
+import { listHalaqat } from "@/features/halaqat/queries";
+
+export const metadata: Metadata = { title: "حلقاتي" };
+
+export default async function TeacherHomePage() {
+  const user = await requireRole("teacher");
+  const halaqat = await listHalaqat();
+  const totalStudents = halaqat.reduce((sum, h) => sum + h.student_count, 0);
+
+  return (
+    <div className="space-y-8">
+      <PageHeader title={`السلام عليكم، ${user.fullName.split(" ")[0]}`} description="حلقاتك وطلابك في مكان واحد" />
+
+      <section className="grid gap-4 sm:grid-cols-2" aria-label="إحصائيات">
+        <StatCard label="حلقاتي" value={halaqat.length} icon={BookOpenTextIcon} />
+        <StatCard label="طلابي" value={totalStudents} icon={UsersRoundIcon} tone="gold" href="/teacher/students" />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">الحلقات المسندة إليك</h2>
+        {halaqat.length === 0 ? (
+          <Empty className="rounded-2xl border border-dashed bg-card py-14">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BookOpenTextIcon />
+              </EmptyMedia>
+              <EmptyTitle>لم تُسند إليك أي حلقة بعد</EmptyTitle>
+              <EmptyDescription>تواصل مع إدارة المركز لربطك بحلقتك.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {halaqat.map((halaqa) => (
+              <li key={halaqa.id}>
+                <HalaqaCard halaqa={halaqa} href={`/teacher/halaqat/${halaqa.id}`} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
