@@ -1,4 +1,4 @@
-import { CakeIcon, ClipboardCheckIcon, IdCardIcon, PhoneIcon } from "lucide-react";
+import { CakeIcon, ClipboardCheckIcon, IdCardIcon, PhoneIcon, UserRoundPenIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -7,24 +7,42 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listHalaqaOptions } from "@/features/halaqat/queries";
-import { ApproveDialog, RejectDialog } from "@/features/registrations/components/review-dialogs";
+import { EditReviewCard } from "@/features/profile-edits/components/edit-review-card";
+import { listPendingEdits } from "@/features/profile-edits/queries";
+import { ApproveDialog, RejectRegistrationDialog } from "@/features/registrations/components/review-dialogs";
 import { listRegistrationRequests } from "@/features/registrations/queries";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { REGISTRATION_STATUS_LABELS } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "طلبات الاعتماد" };
 
+function SectionTitle({ title, count }: { title: string; count: number }) {
+  return (
+    <h2 className="-mb-4 flex items-center gap-2 text-lg font-semibold">
+      {title}
+      <span className="tabular rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+        {count}
+      </span>
+    </h2>
+  );
+}
+
 export default async function ApprovalsPage() {
-  const [{ pending, reviewed }, halaqaOptions] = await Promise.all([listRegistrationRequests(), listHalaqaOptions()]);
+  const [{ pending, reviewed }, halaqaOptions, edits] = await Promise.all([
+    listRegistrationRequests(),
+    listHalaqaOptions(),
+    listPendingEdits(),
+  ]);
 
   return (
     <div className="space-y-8">
       <PageHeader
         title="طلبات الاعتماد"
-        count={pending.length}
-        description="طلاب سجّلوا برقم هوية غير موجود في النظام وينتظرون الاعتماد"
+        count={pending.length + edits.length}
+        description="تسجيلات الطلاب الجدد وتعديلات الطلاب على بياناتهم"
       />
 
+      <SectionTitle title="تسجيلات جديدة" count={pending.length} />
       {pending.length === 0 ? (
         <Empty className="rounded-2xl border border-dashed bg-card py-14">
           <EmptyHeader>
@@ -41,7 +59,7 @@ export default async function ApprovalsPage() {
             <li key={request.id}>
               <article className="flex h-full flex-col rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border">
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="leading-snug font-semibold">{request.full_name}</h2>
+                  <h3 className="leading-snug font-semibold">{request.full_name}</h3>
                   <Badge variant="warning" className="shrink-0">
                     جديد
                   </Badge>
@@ -76,9 +94,30 @@ export default async function ApprovalsPage() {
                     applicantName={request.full_name}
                     halaqaOptions={halaqaOptions}
                   />
-                  <RejectDialog requestId={request.id} applicantName={request.full_name} />
+                  <RejectRegistrationDialog requestId={request.id} applicantName={request.full_name} />
                 </div>
               </article>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <SectionTitle title="تعديلات بيانات الطلاب" count={edits.length} />
+      {edits.length === 0 ? (
+        <Empty className="rounded-2xl border border-dashed bg-card py-14">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <UserRoundPenIcon />
+            </EmptyMedia>
+            <EmptyTitle>لا توجد تعديلات بانتظار الاعتماد</EmptyTitle>
+            <EmptyDescription>عندما يعدّل طالب بياناته من صفحته تظهر التعديلات هنا للمراجعة.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {edits.map((edit) => (
+            <li key={edit.id}>
+              <EditReviewCard edit={edit} />
             </li>
           ))}
         </ul>
@@ -87,8 +126,8 @@ export default async function ApprovalsPage() {
       {reviewed.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">آخر القرارات</CardTitle>
-            <CardDescription>آخر 20 طلباً تمت مراجعتها</CardDescription>
+            <CardTitle className="text-lg">آخر قرارات التسجيل</CardTitle>
+            <CardDescription>آخر 20 طلب تسجيل تمت مراجعتها</CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto px-0">
             <Table>

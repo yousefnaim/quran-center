@@ -12,6 +12,7 @@ const statsSchema = z.object({
   candidates: z.number(),
   unassigned: z.number(),
   pending_registrations: z.number(),
+  pending_edits: z.number(),
 });
 
 export type DashboardStats = z.infer<typeof statsSchema>;

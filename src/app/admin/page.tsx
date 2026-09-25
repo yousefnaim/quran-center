@@ -67,11 +67,11 @@ export default async function AdminDashboardPage() {
         />
         <StatCard
           label="طلبات بانتظار الاعتماد"
-          value={stats.pending_registrations}
+          value={stats.pending_registrations + stats.pending_edits}
           icon={ClipboardCheckIcon}
-          tone={stats.pending_registrations > 0 ? "warning" : "muted"}
+          tone={stats.pending_registrations + stats.pending_edits > 0 ? "warning" : "muted"}
           href="/admin/approvals"
-          hint={stats.unassigned > 0 ? `${stats.unassigned} طالب بدون حلقة` : undefined}
+          hint={`${stats.pending_registrations} تسجيل جديد · ${stats.pending_edits} تعديل بيانات`}
         />
       </section>
 

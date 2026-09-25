@@ -1,9 +1,10 @@
 "use client";
 
-import { CheckIcon, XIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 
-import { FormField, invalidProps } from "@/components/shared/form-field";
+import { FormField } from "@/components/shared/form-field";
+import { RejectDialog } from "@/components/shared/reject-dialog";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +17,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useFormAction } from "@/hooks/use-form-action";
 import { approveRegistrationAction, rejectRegistrationAction } from "../actions";
 
@@ -80,49 +80,17 @@ export function ApproveDialog({
   );
 }
 
-export function RejectDialog({ requestId, applicantName }: ReviewProps) {
-  const [open, setOpen] = useState(false);
-  const { onSubmit, pending, errorFor } = useFormAction(rejectRegistrationAction.bind(null, requestId), {
-    onSuccess: () => setOpen(false),
-  });
-
+export function RejectRegistrationDialog({ requestId, applicantName }: ReviewProps) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="text-destructive hover:text-destructive">
-          <XIcon data-icon="inline-start" />
-          رفض
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>رفض الطلب</DialogTitle>
-          <DialogDescription>
-            سيرى <strong className="text-foreground">{applicantName}</strong> سبب الرفض عند محاولة الدخول، ويمكنه إعادة
-            التقديم.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={onSubmit} noValidate>
-          <FormField id={`reason-${requestId}`} label="سبب الرفض (اختياري)" error={errorFor("reason")}>
-            <Textarea
-              id={`reason-${requestId}`}
-              name="reason"
-              rows={3}
-              maxLength={300}
-              placeholder="مثال: البيانات غير مكتملة"
-              {...invalidProps(`reason-${requestId}`, errorFor("reason"))}
-            />
-          </FormField>
-          <DialogFooter className="mt-6">
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>
-              إلغاء
-            </Button>
-            <SubmitButton pending={pending} variant="destructive">
-              تأكيد الرفض
-            </SubmitButton>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <RejectDialog
+      id={requestId}
+      action={rejectRegistrationAction.bind(null, requestId)}
+      description={
+        <>
+          سيرى <strong className="text-foreground">{applicantName}</strong> سبب الرفض عند محاولة الدخول، ويمكنه إعادة
+          التقديم.
+        </>
+      }
+    />
   );
 }

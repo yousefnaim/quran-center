@@ -27,14 +27,3 @@ export async function listStudents(filters: Partial<StudentFilters> = {}): Promi
   if (error) throw error;
   return data;
 }
-
-export async function getOwnStudentRecord(profileId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("students")
-    .select("id, full_name, memorized_juz, halaqa:halaqat(name)")
-    .eq("profile_id", profileId)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
-}

@@ -15,7 +15,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       size="icon"
       className={className}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label={isDark ? "الوضع الفاتح" : "الوضع الداكن"}
+      // Static label: the resolved theme is unknown during SSR, so a theme-based label would mismatch on hydration.
+      aria-label="تبديل الوضع الفاتح/الداكن"
     >
       <SunIcon className="hidden dark:block" />
       <MoonIcon className="dark:hidden" />

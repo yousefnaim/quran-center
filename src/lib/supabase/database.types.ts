@@ -148,6 +148,57 @@ export type Database = {
           },
         ];
       };
+      student_edit_requests: {
+        Row: {
+          changes: NonNullable<Json>;
+          created_at: string;
+          id: string;
+          rejection_reason: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          status: Database["public"]["Enums"]["registration_status"];
+          student_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          changes: NonNullable<Json>;
+          created_at?: string;
+          id?: string;
+          rejection_reason?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: Database["public"]["Enums"]["registration_status"];
+          student_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          changes?: NonNullable<Json>;
+          created_at?: string;
+          id?: string;
+          rejection_reason?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: Database["public"]["Enums"]["registration_status"];
+          student_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "student_edit_requests_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "student_edit_requests_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       students: {
         Row: {
           birth_date: string | null;
@@ -323,6 +374,7 @@ export type Database = {
     Functions: {
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json };
       approve_registration: { Args: { p_halaqa_id?: string; p_request_id: string }; Returns: string };
+      approve_student_edit: { Args: { p_request_id: string }; Returns: undefined };
       save_halaqa: {
         Args: { p_id?: string; p_name: string; p_notes: string; p_teacher_ids: string[] };
         Returns: string;

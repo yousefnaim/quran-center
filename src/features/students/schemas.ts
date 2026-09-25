@@ -15,7 +15,7 @@ export const memorizedJuzSchema = z
       .refine((v) => Number.isInteger(v * 2), "استخدم أجزاء كاملة أو أنصاف (مثل 2.5)"),
   );
 
-const optionalGuardianId = z
+export const optionalGuardianId = z
   .string()
   .optional()
   .nullable()
