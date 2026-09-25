@@ -140,6 +140,32 @@ export function StudentsTable({
         meta: { className: "text-center" },
       },
       {
+        accessorKey: "guardian_name",
+        header: "ولي الأمر",
+        sortFn: "arabic",
+        cell: ({ row }) => row.original.guardian_name ?? <span className="text-muted-foreground">—</span>,
+        meta: { className: "min-w-40" },
+      },
+      {
+        accessorKey: "guardian_relation",
+        header: "صلة القرابة",
+        cell: ({ row }) => row.original.guardian_relation ?? <span className="text-muted-foreground">—</span>,
+        meta: { className: "text-center" },
+      },
+      {
+        accessorKey: "guardian_national_id",
+        header: "هوية ولي الأمر",
+        enableSorting: false,
+        cell: ({ row }) =>
+          row.original.guardian_national_id ? (
+            <span dir="ltr" className="tabular text-muted-foreground">
+              {row.original.guardian_national_id}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          ),
+      },
+      {
         id: "actions",
         header: () => <span className="sr-only">إجراءات</span>,
         cell: ({ row }) => (
@@ -218,6 +244,20 @@ export function StudentsTable({
             <div className="flex items-center justify-end gap-1.5">
               <dt className="text-muted-foreground">الحفظ</dt>
               <dd className="tabular font-semibold">{formatNumber(Number(student.memorized_juz))}</dd>
+            </div>
+            <div className="col-span-3 flex justify-between gap-2 border-t pt-2">
+              <dt className="shrink-0 text-muted-foreground">ولي الأمر</dt>
+              <dd className="min-w-0 text-end">
+                <span className="font-medium">{student.guardian_name ?? "—"}</span>
+                {student.guardian_relation && (
+                  <span className="text-muted-foreground"> ({student.guardian_relation})</span>
+                )}
+                {student.guardian_national_id && (
+                  <span dir="ltr" className="tabular block text-muted-foreground">
+                    {student.guardian_national_id}
+                  </span>
+                )}
+              </dd>
             </div>
           </dl>
         </article>
