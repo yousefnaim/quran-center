@@ -7,6 +7,16 @@ describe("normalizeDigits", () => {
     expect(normalizeDigits("٤٢٩ ٩٦٢ ١٢٩")).toBe("429962129");
     expect(normalizeDigits("۱۲۳")).toBe("123");
   });
+
+  it.each([
+    ["LRM", "‎0566007606"],
+    ["RLM", "0566007606‏"],
+    ["embedding", "‪0566007606‬"],
+    ["isolate", "⁦0566007606⁩"],
+    ["BOM", "﻿0566007606"],
+  ])("strips invisible %s marks added by copy-paste", (_, value) => {
+    expect(normalizeDigits(value)).toBe("0566007606");
+  });
 });
 
 describe("nationalIdSchema", () => {

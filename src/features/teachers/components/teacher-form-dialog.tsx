@@ -94,6 +94,8 @@ function TeacherForm({
             inputMode="tel"
             defaultValue={teacher?.phone ?? ""}
             dir="ltr"
+            placeholder="059xxxxxxx"
+            maxLength={13}
             className="tabular text-start"
             {...invalidProps("phone", errorFor("phone"))}
           />

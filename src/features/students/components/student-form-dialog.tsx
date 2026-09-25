@@ -247,7 +247,13 @@ function StudentForm({ action, student, halaqaOptions, restricted, defaultHalaqa
             <option key={r} value={r} />
           ))}
         </datalist>
-        {text("guardianPhone", "هاتف ولي الأمر", student?.guardian_phone, { type: "tel", inputMode: "tel", ...ltr })}
+        {text("guardianPhone", "هاتف ولي الأمر", student?.guardian_phone, {
+          type: "tel",
+          inputMode: "tel",
+          maxLength: 13,
+          placeholder: "059xxxxxxx",
+          ...ltr,
+        })}
       </FormSection>
 
       <DialogFooter>

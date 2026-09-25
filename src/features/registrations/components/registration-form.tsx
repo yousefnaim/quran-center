@@ -48,6 +48,7 @@ export function RegistrationForm({ nationalId }: { nationalId: string }) {
             autoComplete="tel"
             dir="ltr"
             placeholder="059xxxxxxx"
+            maxLength={13}
             className="tabular text-start"
             required
             {...invalidProps("reg-guardian-phone", errorFor("guardianPhone"))}
