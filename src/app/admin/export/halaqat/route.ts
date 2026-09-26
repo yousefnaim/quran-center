@@ -15,6 +15,7 @@ export async function GET() {
       teacherNames: h.teachers.map((t) => t.full_name),
       student_count: h.student_count,
       notes: h.notes,
+      whatsapp_url: h.whatsapp_url,
     })),
   );
 

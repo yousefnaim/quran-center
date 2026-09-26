@@ -36,6 +36,15 @@
   --color-gold-800: oklch(0.44 0.05 64);
   --color-gold-900: oklch(0.36 0.04 62);
 
+  /* WhatsApp brand green, darkened for WCAG AA with white text. */
+  --color-whatsapp: oklch(0.52 0.14 152);
+  --color-whatsapp-foreground: oklch(0.99 0 0);
+  /* Social brand colors, used only behind white icons (text stays on card surfaces). */
+  --color-facebook: oklch(0.564 0.24 261.2);
+  --color-instagram-from: oklch(0.727 0.167 54.1);
+  --color-instagram-via: oklch(0.598 0.218 359.7);
+  --color-instagram-to: oklch(0.491 0.19 309.8);
+
   --shadow-soft: 0 1px 2px oklch(0.2 0.03 180 / 0.04), 0 4px 16px -4px oklch(0.2 0.03 180 / 0.08);
   --shadow-lift: 0 2px 4px oklch(0.2 0.03 180 / 0.05), 0 16px 40px -12px oklch(0.2 0.03 180 / 0.18);
 

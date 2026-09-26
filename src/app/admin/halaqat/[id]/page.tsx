@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteHalaqaButton } from "@/features/halaqat/components/delete-halaqa-button";
 import { HalaqaFormDialog } from "@/features/halaqat/components/halaqa-form-dialog";
+import { WhatsAppGroupButton } from "@/features/halaqat/components/whatsapp-group-button";
 import { getHalaqa, listHalaqaOptions } from "@/features/halaqat/queries";
 import { StudentFormDialog } from "@/features/students/components/student-form-dialog";
 import { StudentsTable } from "@/features/students/components/students-table";
@@ -61,6 +62,7 @@ export default async function AdminHalaqaPage({ params }: PageProps<"/admin/hala
         }
         actions={
           <>
+            {halaqa.whatsapp_url && <WhatsAppGroupButton url={halaqa.whatsapp_url} />}
             <Button asChild variant="outline">
               <a href={`/admin/export/students?halaqa=${halaqa.id}`} download>
                 <DownloadIcon data-icon="inline-start" />

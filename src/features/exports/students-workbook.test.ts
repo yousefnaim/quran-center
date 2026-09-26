@@ -50,10 +50,19 @@ describe("students workbook", () => {
 
   it("exports halaqat with teacher names", async () => {
     const sheet = await firstSheet(
-      await buildHalaqatWorkbook([{ name: "حلقة 1", teacherNames: [], student_count: 12, notes: null }]),
+      await buildHalaqatWorkbook([
+        {
+          name: "حلقة 1",
+          teacherNames: [],
+          student_count: 12,
+          notes: null,
+          whatsapp_url: "https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv",
+        },
+      ]),
     );
     expect(sheet.getRow(4).getCell(2).value).toBe("حلقة 1");
     expect(sheet.getRow(4).getCell(3).value).toBe("—");
     expect(sheet.getRow(4).getCell(4).value).toBe(12);
+    expect(sheet.getRow(4).getCell(6).value).toBe("https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv");
   });
 });

@@ -11,8 +11,11 @@ import {
   UsersRoundIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { siWhatsapp } from "simple-icons";
 import Image from "next/image";
 
+import { BrandIcon } from "@/components/shared/brand-icon";
+import { CenterSocialLinks } from "@/components/shared/center-social-links";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/features/auth/actions";
@@ -22,6 +25,7 @@ import { EditProfileDialog } from "@/features/profile-edits/components/edit-prof
 import { EditableInfoRow, InfoRow, ProfileSection } from "@/features/profile-edits/components/profile-section";
 import { EXPECTED_FIELDS, FIELD_LABELS, missingFields, type EditChanges } from "@/features/profile-edits/fields";
 import { getMyStudentProfile } from "@/features/profile-edits/queries";
+import { WhatsAppGroupButton } from "@/features/halaqat/components/whatsapp-group-button";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { APP_NAME, APP_SUBTITLE } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -217,6 +221,24 @@ export default async function StudentHomePage() {
               <Banner tone="success" icon={<CircleCheckBigIcon />} title="تم اعتماد تعديلاتك الأخيرة" />
             ) : null}
 
+            {profile.halaqaWhatsappUrl && (
+              <section
+                aria-label="قروب الحلقة"
+                className="flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-soft ring-1 ring-whatsapp/30 sm:flex-row sm:items-center"
+              >
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-whatsapp/12 text-whatsapp">
+                  <BrandIcon icon={siWhatsapp} className="size-6" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-semibold">قروب الحلقة على واتساب</h2>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    انضم لقروب {profile.halaqaName ?? "حلقتك"} لتصلك مواعيد الحلقة وتنبيهات المحفّظ.
+                  </p>
+                </div>
+                <WhatsAppGroupButton url={profile.halaqaWhatsappUrl} label="انضم للقروب" size="lg" />
+              </section>
+            )}
+
             <section className="grid gap-4 sm:grid-cols-3" aria-label="الحفظ">
               <ProgressCard
                 icon={<BookOpenTextIcon />}
@@ -270,6 +292,8 @@ export default async function StudentHomePage() {
                 <EditableInfoRow field="guardian_phone" values={values} pending={pending} />
               </ProfileSection>
             </div>
+
+            <CenterSocialLinks />
 
             <p className="text-center text-xs text-muted-foreground">
               رقم الهوية والحلقة ومعلومات الحفظ تُحدَّث من قبل المحفّظ وإدارة المركز.

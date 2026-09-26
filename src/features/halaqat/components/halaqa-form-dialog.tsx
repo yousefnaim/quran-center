@@ -92,6 +92,26 @@ function HalaqaForm({
           <FieldDescription>يمكن اختيار أكثر من محفّظ للحلقة الواحدة.</FieldDescription>
         </Field>
 
+        <FormField
+          id="whatsappUrl"
+          label="رابط قروب الواتساب"
+          error={errorFor("whatsappUrl")}
+          description="من واتساب: معلومات المجموعة ← دعوة عبر رابط ← نسخ الرابط. يظهر لطلاب الحلقة ومحفّظيها."
+        >
+          <Input
+            id="whatsappUrl"
+            name="whatsappUrl"
+            type="url"
+            inputMode="url"
+            dir="ltr"
+            defaultValue={halaqa?.whatsapp_url ?? ""}
+            placeholder="https://chat.whatsapp.com/..."
+            autoComplete="off"
+            className="text-start"
+            {...invalidProps("whatsappUrl", errorFor("whatsappUrl"))}
+          />
+        </FormField>
+
         <FormField id="notes" label="ملاحظات" error={errorFor("notes")}>
           <Textarea
             id="notes"

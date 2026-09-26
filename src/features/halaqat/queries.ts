@@ -11,6 +11,7 @@ export type HalaqaOverview = {
   created_at: string;
   student_count: number;
   teachers: HalaqaTeacherRef[];
+  whatsapp_url: string | null;
 };
 
 function toOverview(row: {
@@ -20,6 +21,7 @@ function toOverview(row: {
   created_at: string | null;
   student_count: number | null;
   teachers: unknown;
+  whatsapp_url: string | null;
 }): HalaqaOverview {
   return {
     id: row.id ?? "",
@@ -28,6 +30,7 @@ function toOverview(row: {
     created_at: row.created_at ?? "",
     student_count: row.student_count ?? 0,
     teachers: Array.isArray(row.teachers) ? (row.teachers as HalaqaTeacherRef[]) : [],
+    whatsapp_url: row.whatsapp_url,
   };
 }
 

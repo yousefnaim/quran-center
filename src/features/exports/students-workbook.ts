@@ -24,6 +24,7 @@ export type HalaqaExportRow = {
   teacherNames: string[];
   student_count: number;
   notes: string | null;
+  whatsapp_url: string | null;
 };
 
 const BRAND = "FF0E7C6B";
@@ -148,6 +149,7 @@ export async function buildHalaqatWorkbook(rows: HalaqaExportRow[]): Promise<Buf
       { header: "المحفّظون", key: "teachers", width: 40 },
       { header: "عدد الطلاب", key: "student_count", width: 12, numeric: true },
       { header: "ملاحظات", key: "notes", width: 36 },
+      { header: "رابط قروب الواتساب", key: "whatsapp_url", width: 44 },
     ],
     rows.map((row, i) => ({
       index: i + 1,
@@ -155,6 +157,7 @@ export async function buildHalaqatWorkbook(rows: HalaqaExportRow[]): Promise<Buf
       teachers: row.teacherNames.join("، ") || "—",
       student_count: row.student_count,
       notes: row.notes ?? "",
+      whatsapp_url: row.whatsapp_url ?? "—",
     })),
   );
   return Buffer.from(await workbook.xlsx.writeBuffer());

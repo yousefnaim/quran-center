@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseChanges, pickEditable, type EditableValues, type EditChanges } from "./fields";
 
 const PROFILE_COLUMNS =
-  "id, national_id, full_name, birth_date, stage, memorized_juz, last_recitation_juz, last_achievement, guardian_name, guardian_national_id, guardian_relation, guardian_phone, halaqa:halaqat(name)";
+  "id, national_id, full_name, birth_date, stage, memorized_juz, last_recitation_juz, last_achievement, guardian_name, guardian_national_id, guardian_relation, guardian_phone, halaqa:halaqat(name, whatsapp_url)";
 
 export type EditRequestSummary = {
   id: string;
@@ -19,6 +19,7 @@ export type MyStudentProfile = {
   id: string;
   nationalId: string;
   halaqaName: string | null;
+  halaqaWhatsappUrl: string | null;
   memorizedJuz: number;
   lastRecitationJuz: number | null;
   lastAchievement: string | null;
@@ -50,6 +51,7 @@ export async function getMyStudentProfile(profileId: string): Promise<MyStudentP
     id: student.id,
     nationalId: student.national_id,
     halaqaName: student.halaqa?.name ?? null,
+    halaqaWhatsappUrl: student.halaqa?.whatsapp_url ?? null,
     memorizedJuz: Number(student.memorized_juz),
     lastRecitationJuz: student.last_recitation_juz,
     lastAchievement: student.last_achievement,

@@ -57,6 +57,7 @@ export type Database = {
           name: string;
           notes: string | null;
           updated_at: string;
+          whatsapp_url: string | null;
         };
         Insert: {
           created_at?: string;
@@ -64,6 +65,7 @@ export type Database = {
           name: string;
           notes?: string | null;
           updated_at?: string;
+          whatsapp_url?: string | null;
         };
         Update: {
           created_at?: string;
@@ -71,6 +73,7 @@ export type Database = {
           name?: string;
           notes?: string | null;
           updated_at?: string;
+          whatsapp_url?: string | null;
         };
         Relationships: [];
       };
@@ -342,6 +345,7 @@ export type Database = {
           notes: string | null;
           student_count: number | null;
           teachers: Json | null;
+          whatsapp_url: string | null;
         };
         Insert: {
           created_at?: string | null;
@@ -350,6 +354,7 @@ export type Database = {
           notes?: string | null;
           student_count?: never;
           teachers?: never;
+          whatsapp_url?: string | null;
         };
         Update: {
           created_at?: string | null;
@@ -358,6 +363,7 @@ export type Database = {
           notes?: string | null;
           student_count?: never;
           teachers?: never;
+          whatsapp_url?: string | null;
         };
         Relationships: [];
       };
@@ -388,7 +394,7 @@ export type Database = {
       approve_registration: { Args: { p_halaqa_id?: string; p_request_id: string }; Returns: string };
       approve_student_edit: { Args: { p_request_id: string }; Returns: undefined };
       save_halaqa: {
-        Args: { p_id?: string; p_name: string; p_notes: string; p_teacher_ids: string[] };
+        Args: { p_id?: string; p_name: string; p_notes: string; p_teacher_ids: string[]; p_whatsapp_url?: string };
         Returns: string;
       };
       set_teacher_halaqat: { Args: { p_halaqa_ids: string[]; p_teacher_id: string }; Returns: undefined };

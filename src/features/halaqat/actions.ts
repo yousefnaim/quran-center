@@ -29,6 +29,8 @@ async function saveHalaqa(halaqaId: string | null, formData: FormData): Promise<
     p_name: parsed.data.name,
     p_notes: parsed.data.notes ?? "",
     p_teacher_ids: parsed.data.teacherIds,
+    // Always sent: "" clears the link, a URL sets it.
+    p_whatsapp_url: parsed.data.whatsappUrl ?? "",
   });
   if (error) {
     if (error.code === "23505") return actionError(INVALID_INPUT, { name: ["يوجد حلقة بنفس الاسم"] });

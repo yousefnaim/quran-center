@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { WhatsAppGroupButton } from "@/features/halaqat/components/whatsapp-group-button";
 import { getHalaqa, listHalaqaOptions } from "@/features/halaqat/queries";
 import { StudentFormDialog } from "@/features/students/components/student-form-dialog";
 import { StudentsTable } from "@/features/students/components/students-table";
@@ -40,17 +41,20 @@ export default async function TeacherHalaqaPage({ params }: PageProps<"/teacher/
         count={students.length}
         description={coTeachers ? `المحفّظون: ${coTeachers}` : undefined}
         actions={
-          <StudentFormDialog
-            restricted
-            halaqaOptions={halaqaOptions}
-            defaultHalaqaId={halaqa.id}
-            trigger={
-              <Button variant="gold">
-                <PlusIcon data-icon="inline-start" />
-                طالب جديد
-              </Button>
-            }
-          />
+          <>
+            {halaqa.whatsapp_url && <WhatsAppGroupButton url={halaqa.whatsapp_url} />}
+            <StudentFormDialog
+              restricted
+              halaqaOptions={halaqaOptions}
+              defaultHalaqaId={halaqa.id}
+              trigger={
+                <Button variant="gold">
+                  <PlusIcon data-icon="inline-start" />
+                  طالب جديد
+                </Button>
+              }
+            />
+          </>
         }
       />
       <StudentsTable students={students} halaqaOptions={halaqaOptions} restricted showHalaqa={false} />
