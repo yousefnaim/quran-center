@@ -1,13 +1,4 @@
-import {
-  CakeIcon,
-  ClipboardCheckIcon,
-  GraduationCapIcon,
-  IdCardIcon,
-  PhoneIcon,
-  UserRoundCheckIcon,
-  UserRoundIcon,
-  UserRoundPenIcon,
-} from "lucide-react";
+import { ClipboardCheckIcon, UserRoundCheckIcon, UserRoundPenIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -18,56 +9,50 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { listHalaqaOptions } from "@/features/halaqat/queries";
 import { EditReviewCard } from "@/features/profile-edits/components/edit-review-card";
 import { listPendingEdits } from "@/features/profile-edits/queries";
-import { ApproveDialog, RejectRegistrationDialog } from "@/features/registrations/components/review-dialogs";
+import { RegistrationReviewCard } from "@/features/registrations/components/registration-review-card";
 import { listRegistrationRequests } from "@/features/registrations/queries";
 import { TeacherRequestCard } from "@/features/teacher-requests/components/teacher-request-card";
 import { listPendingTeacherRequests } from "@/features/teacher-requests/queries";
-import { formatDate, formatDateTime } from "@/lib/format";
-import { REGISTRATION_STATUS_LABELS, STAGE_LABELS } from "@/lib/labels";
+import { formatDateTime } from "@/lib/format";
+import { REGISTRATION_STATUS_LABELS } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "طلبات الاعتماد" };
 
-function DetailGroup({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-xl bg-muted/50 p-3">
-      <p className="mb-2 text-xs font-semibold text-primary">{title}</p>
-      <div className="space-y-1.5">{children}</div>
-    </div>
-  );
-}
-
-function Detail({
-  icon,
-  label,
-  ltr,
+function ReviewSection({
+  id,
+  title,
+  count,
+  empty,
   children,
 }: {
-  icon: React.ReactNode;
-  label: string;
-  ltr?: boolean;
+  id: string;
+  title: string;
+  count: number;
+  empty: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-muted-foreground [&_svg]:size-4" aria-hidden>
-        {icon}
-      </span>
-      <dt className="sr-only">{label}</dt>
-      <dd dir={ltr ? "ltr" : undefined} className={ltr ? "tabular" : undefined}>
-        {children}
-      </dd>
-    </div>
+    <section aria-labelledby={id} className="space-y-4">
+      <h2 id={id} className="flex items-center gap-2 text-lg font-semibold">
+        {title}
+        <span className="tabular rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+          {count}
+        </span>
+      </h2>
+      {count === 0 ? empty : <ul className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">{children}</ul>}
+    </section>
   );
 }
 
-function SectionTitle({ title, count }: { title: string; count: number }) {
+function EmptySection({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
-    <h2 className="-mb-4 flex items-center gap-2 text-lg font-semibold">
-      {title}
-      <span className="tabular rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
-        {count}
-      </span>
-    </h2>
+    <Empty className="rounded-2xl border border-dashed bg-card py-10">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">{icon}</EmptyMedia>
+        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyDescription>{description}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 }
 
@@ -84,116 +69,65 @@ export default async function ApprovalsPage() {
       <PageHeader
         title="طلبات الاعتماد"
         count={pending.length + edits.length + teacherRequests.length}
-        description="تسجيلات الطلاب الجدد وتعديلات الطلاب على بياناتهم"
+        description="تسجيلات الطلاب الجدد، وطلبات المحفّظين، وتعديلات الطلاب على بياناتهم"
       />
 
-      <SectionTitle title="تسجيلات جديدة" count={pending.length} />
-      {pending.length === 0 ? (
-        <Empty className="rounded-2xl border border-dashed bg-card py-14">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ClipboardCheckIcon />
-            </EmptyMedia>
-            <EmptyTitle>لا توجد طلبات جديدة</EmptyTitle>
-            <EmptyDescription>ستظهر هنا تسجيلات الطلاب الجدد فور إرسالها.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {pending.map((request) => (
-            <li key={request.id}>
-              <article className="flex h-full flex-col rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="leading-snug font-semibold">{request.full_name}</h3>
-                  <Badge variant="warning" className="shrink-0">
-                    جديد
-                  </Badge>
-                </div>
-                <p className="mt-0.5 text-xs text-muted-foreground">أُرسل {formatDateTime(request.created_at)}</p>
+      <ReviewSection
+        id="registrations-title"
+        title="تسجيلات جديدة"
+        count={pending.length}
+        empty={
+          <EmptySection
+            icon={<ClipboardCheckIcon />}
+            title="لا توجد طلبات جديدة"
+            description="ستظهر هنا تسجيلات الطلاب الجدد فور إرسالها."
+          />
+        }
+      >
+        {pending.map((request) => (
+          <li key={request.id}>
+            <RegistrationReviewCard request={request} halaqaOptions={halaqaOptions} />
+          </li>
+        ))}
+      </ReviewSection>
 
-                <dl className="mt-4 grid gap-3 text-sm">
-                  <DetailGroup title="الطالب">
-                    <Detail icon={<IdCardIcon />} label="رقم الهوية" ltr>
-                      {request.national_id}
-                    </Detail>
-                    <Detail icon={<CakeIcon />} label="تاريخ الميلاد">
-                      {formatDate(request.birth_date)}
-                    </Detail>
-                    <Detail icon={<GraduationCapIcon />} label="المرحلة">
-                      {request.stage ? STAGE_LABELS[request.stage] : "—"}
-                    </Detail>
-                  </DetailGroup>
-                  <DetailGroup title="ولي الأمر">
-                    <Detail icon={<UserRoundIcon />} label="الاسم">
-                      {request.guardian_name ?? "—"}
-                      {request.guardian_relation && (
-                        <span className="text-muted-foreground"> ({request.guardian_relation})</span>
-                      )}
-                    </Detail>
-                    <Detail icon={<IdCardIcon />} label="هوية ولي الأمر" ltr>
-                      {request.guardian_national_id ?? "—"}
-                    </Detail>
-                    <Detail icon={<PhoneIcon />} label="الجوال" ltr>
-                      {request.guardian_phone ?? "—"}
-                    </Detail>
-                  </DetailGroup>
-                </dl>
+      <ReviewSection
+        id="teacher-requests-title"
+        title="طلبات المحفّظين"
+        count={teacherRequests.length}
+        empty={
+          <EmptySection
+            icon={<UserRoundCheckIcon />}
+            title="لا توجد طلبات من المحفّظين"
+            description="عندما يضيف محفّظ طالباً أو يعدّل بياناته يظهر الطلب هنا."
+          />
+        }
+      >
+        {teacherRequests.map((request) => (
+          <li key={request.id}>
+            <TeacherRequestCard request={request} halaqaOptions={halaqaOptions} />
+          </li>
+        ))}
+      </ReviewSection>
 
-                <div className="mt-auto flex gap-2 pt-5">
-                  <ApproveDialog
-                    requestId={request.id}
-                    applicantName={request.full_name}
-                    halaqaOptions={halaqaOptions}
-                  />
-                  <RejectRegistrationDialog requestId={request.id} applicantName={request.full_name} />
-                </div>
-              </article>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <SectionTitle title="طلبات المحفّظين" count={teacherRequests.length} />
-      {teacherRequests.length === 0 ? (
-        <Empty className="rounded-2xl border border-dashed bg-card py-14">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <UserRoundCheckIcon />
-            </EmptyMedia>
-            <EmptyTitle>لا توجد طلبات من المحفّظين</EmptyTitle>
-            <EmptyDescription>عندما يضيف محفّظ طالباً أو يعدّل بياناته يظهر الطلب هنا.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {teacherRequests.map((request) => (
-            <li key={request.id}>
-              <TeacherRequestCard request={request} halaqaOptions={halaqaOptions} />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <SectionTitle title="تعديلات الطلاب على بياناتهم" count={edits.length} />
-      {edits.length === 0 ? (
-        <Empty className="rounded-2xl border border-dashed bg-card py-14">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <UserRoundPenIcon />
-            </EmptyMedia>
-            <EmptyTitle>لا توجد تعديلات بانتظار الاعتماد</EmptyTitle>
-            <EmptyDescription>عندما يعدّل طالب بياناته من صفحته تظهر التعديلات هنا للمراجعة.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {edits.map((edit) => (
-            <li key={edit.id}>
-              <EditReviewCard edit={edit} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <ReviewSection
+        id="edits-title"
+        title="تعديلات الطلاب على بياناتهم"
+        count={edits.length}
+        empty={
+          <EmptySection
+            icon={<UserRoundPenIcon />}
+            title="لا توجد تعديلات بانتظار الاعتماد"
+            description="عندما يعدّل طالب بياناته من صفحته تظهر التعديلات هنا للمراجعة."
+          />
+        }
+      >
+        {edits.map((edit) => (
+          <li key={edit.id}>
+            <EditReviewCard edit={edit} />
+          </li>
+        ))}
+      </ReviewSection>
 
       {reviewed.length > 0 && (
         <Card>
