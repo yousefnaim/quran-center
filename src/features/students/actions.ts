@@ -15,6 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { authorize } from "@/features/auth/session";
 import { removeStudentAccount } from "@/features/auth/student-account";
+import { requestStudentCreation, requestStudentUpdate } from "@/features/teacher-requests/service";
 import { parseStudentForm, toStudentRow } from "./schemas";
 
 const DUPLICATE_NATIONAL_ID = "يوجد طالب مسجّل بنفس رقم الهوية";
@@ -44,8 +45,26 @@ export async function createStudentAction(_prev: ActionResult | null, formData: 
   const parsed = parseStudentForm(formData);
   if (!parsed.success) return actionError(INVALID_INPUT, z.flattenError(parsed.error).fieldErrors);
 
-  if (user.role === "teacher" && !(await teacherOwnsHalaqa(user.id, parsed.data.halaqaId))) {
-    return actionError(INVALID_INPUT, { halaqaId: ["اختر إحدى حلقاتك"] });
+  if (user.role === "teacher") {
+    if (!(await teacherOwnsHalaqa(user.id, parsed.data.halaqaId))) {
+      return actionError(INVALID_INPUT, { halaqaId: ["اختر إحدى حلقاتك"] });
+    }
+    // Teachers cannot see students outside their halaqat, so check duplicates with the service role.
+    const { data: existing } = await createAdminClient()
+      .from("students")
+      .select("id")
+      .eq("national_id", parsed.data.nationalId)
+      .maybeSingle();
+    if (existing) return actionError(INVALID_INPUT, { nationalId: [DUPLICATE_NATIONAL_ID] });
+
+    const outcome = await requestStudentCreation(toStudentRow(parsed.data));
+    if (!outcome.ok) {
+      return outcome.field
+        ? actionError(INVALID_INPUT, { [outcome.field]: [outcome.message] })
+        : actionError(outcome.message);
+    }
+    revalidateStudentViews();
+    return { ok: true, message: outcome.message };
   }
 
   const supabase = await createClient();
@@ -69,11 +88,7 @@ export async function updateStudentAction(
   if (!z.uuid().safeParse(studentId).success) return actionError(UNEXPECTED_ERROR);
 
   const supabase = await createClient();
-  const { data: current } = await supabase
-    .from("students")
-    .select("national_id, profile_id")
-    .eq("id", studentId)
-    .maybeSingle();
+  const { data: current } = await supabase.from("students").select("*").eq("id", studentId).maybeSingle();
   if (!current) return actionError("الطالب غير موجود أو لا تملك صلاحية تعديله");
 
   // Teachers cannot change the national ID (it is the student's login).
@@ -82,8 +97,15 @@ export async function updateStudentAction(
   const parsed = parseStudentForm(formData);
   if (!parsed.success) return actionError(INVALID_INPUT, z.flattenError(parsed.error).fieldErrors);
 
-  if (user.role === "teacher" && !(await teacherOwnsHalaqa(user.id, parsed.data.halaqaId))) {
-    return actionError(INVALID_INPUT, { halaqaId: ["اختر إحدى حلقاتك"] });
+  if (user.role === "teacher") {
+    if (!(await teacherOwnsHalaqa(user.id, parsed.data.halaqaId))) {
+      return actionError(INVALID_INPUT, { halaqaId: ["اختر إحدى حلقاتك"] });
+    }
+    // Progress is saved now; detail changes wait for the admin.
+    const outcome = await requestStudentUpdate(studentId, current, toStudentRow(parsed.data));
+    if (!outcome.ok) return actionError(outcome.message);
+    revalidateStudentViews();
+    return { ok: true, message: outcome.message };
   }
 
   const { error } = await supabase.from("students").update(toStudentRow(parsed.data)).eq("id", studentId);

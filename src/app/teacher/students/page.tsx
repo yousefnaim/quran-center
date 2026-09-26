@@ -9,13 +9,19 @@ import { StudentsTable } from "@/features/students/components/students-table";
 import { StudentsToolbar } from "@/features/students/components/students-toolbar";
 import { listStudents } from "@/features/students/queries";
 import { parseStudentFilters } from "@/features/students/schemas";
+import { MyPendingRequests } from "@/features/teacher-requests/components/my-pending-requests";
+import { listPendingTeacherRequests } from "@/features/teacher-requests/queries";
 
 export const metadata: Metadata = { title: "طلابي" };
 
 export default async function TeacherStudentsPage({ searchParams }: PageProps<"/teacher/students">) {
   const filters = parseStudentFilters(await searchParams);
   // Both queries are scoped by RLS to the teacher's own halaqat.
-  const [students, halaqaOptions] = await Promise.all([listStudents(filters), listHalaqaOptions()]);
+  const [students, halaqaOptions, requests] = await Promise.all([
+    listStudents(filters),
+    listHalaqaOptions(),
+    listPendingTeacherRequests(),
+  ]);
   const isFiltered = Boolean(filters.q || filters.halaqa || filters.sponsorship || filters.stage);
 
   return (
@@ -39,6 +45,7 @@ export default async function TeacherStudentsPage({ searchParams }: PageProps<"/
           )
         }
       />
+      <MyPendingRequests requests={requests} />
       <StudentsToolbar halaqaOptions={halaqaOptions.length > 1 ? halaqaOptions : undefined} allowUnassigned={false} />
       <StudentsTable
         students={students}

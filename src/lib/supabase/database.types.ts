@@ -306,6 +306,70 @@ export type Database = {
           },
         ];
       };
+      teacher_student_requests: {
+        Row: {
+          created_at: string;
+          id: string;
+          kind: Database["public"]["Enums"]["teacher_request_kind"];
+          payload: NonNullable<Json>;
+          rejection_reason: string | null;
+          requested_by: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          status: Database["public"]["Enums"]["registration_status"];
+          student_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["teacher_request_kind"];
+          payload: NonNullable<Json>;
+          rejection_reason?: string | null;
+          requested_by?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: Database["public"]["Enums"]["registration_status"];
+          student_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["teacher_request_kind"];
+          payload?: NonNullable<Json>;
+          rejection_reason?: string | null;
+          requested_by?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: Database["public"]["Enums"]["registration_status"];
+          student_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "teacher_student_requests_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "teacher_student_requests_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "teacher_student_requests_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       teachers: {
         Row: {
           created_at: string;
@@ -393,6 +457,7 @@ export type Database = {
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json };
       approve_registration: { Args: { p_halaqa_id?: string; p_request_id: string }; Returns: string };
       approve_student_edit: { Args: { p_request_id: string }; Returns: undefined };
+      approve_teacher_request: { Args: { p_request_id: string }; Returns: string };
       save_halaqa: {
         Args: { p_id?: string; p_name: string; p_notes: string; p_teacher_ids: string[]; p_whatsapp_url?: string };
         Returns: string;
@@ -404,6 +469,7 @@ export type Database = {
       registration_status: "pending" | "approved" | "rejected";
       sponsorship_status: "none" | "candidate" | "sponsored";
       study_stage: "primary" | "preparatory" | "secondary" | "dropped_out";
+      teacher_request_kind: "create" | "update";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -515,6 +581,7 @@ export const Constants = {
       registration_status: ["pending", "approved", "rejected"],
       sponsorship_status: ["none", "candidate", "sponsored"],
       study_stage: ["primary", "preparatory", "secondary", "dropped_out"],
+      teacher_request_kind: ["create", "update"],
     },
   },
 } as const;

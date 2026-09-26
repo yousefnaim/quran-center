@@ -11,6 +11,8 @@ import { getHalaqa, listHalaqaOptions } from "@/features/halaqat/queries";
 import { StudentFormDialog } from "@/features/students/components/student-form-dialog";
 import { StudentsTable } from "@/features/students/components/students-table";
 import { listStudents } from "@/features/students/queries";
+import { MyPendingRequests } from "@/features/teacher-requests/components/my-pending-requests";
+import { listPendingTeacherRequests } from "@/features/teacher-requests/queries";
 
 export const metadata: Metadata = { title: "الحلقة" };
 
@@ -19,10 +21,11 @@ export default async function TeacherHalaqaPage({ params }: PageProps<"/teacher/
   if (!z.uuid().safeParse(id).success) notFound();
 
   // RLS returns nothing for halaqat the teacher is not assigned to.
-  const [halaqa, students, halaqaOptions] = await Promise.all([
+  const [halaqa, students, halaqaOptions, requests] = await Promise.all([
     getHalaqa(id),
     listStudents({ halaqa: id }),
     listHalaqaOptions(),
+    listPendingTeacherRequests(),
   ]);
   if (!halaqa) notFound();
 
@@ -56,6 +59,11 @@ export default async function TeacherHalaqaPage({ params }: PageProps<"/teacher/
             />
           </>
         }
+      />
+      <MyPendingRequests
+        requests={requests.filter((r) =>
+          r.kind === "create" ? r.payload.halaqa_id === id : r.student?.values.halaqa_id === id,
+        )}
       />
       <StudentsTable students={students} halaqaOptions={halaqaOptions} restricted showHalaqa={false} />
     </div>

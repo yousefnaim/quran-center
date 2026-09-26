@@ -1,4 +1,3 @@
-import { formatDate } from "@/lib/format";
 import { STAGE_LABELS } from "@/lib/labels";
 
 /** Student columns a student may propose changes to (mirrors the DB CHECK on `changes`). */
@@ -65,6 +64,6 @@ export function missingFields(values: EditableValues): EditableField[] {
 export function formatFieldValue(field: EditableField, value: string | null | undefined): string {
   if (!value) return "—";
   if (field === "stage") return STAGE_LABELS[value as keyof typeof STAGE_LABELS] ?? value;
-  if (field === "birth_date") return formatDate(value);
+  // birth_date stays ISO (yyyy-mm-dd): it renders in LTR rows, where a locale-formatted date scrambles.
   return value;
 }

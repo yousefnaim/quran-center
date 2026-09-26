@@ -4,6 +4,7 @@ import {
   GraduationCapIcon,
   IdCardIcon,
   PhoneIcon,
+  UserRoundCheckIcon,
   UserRoundIcon,
   UserRoundPenIcon,
 } from "lucide-react";
@@ -19,6 +20,8 @@ import { EditReviewCard } from "@/features/profile-edits/components/edit-review-
 import { listPendingEdits } from "@/features/profile-edits/queries";
 import { ApproveDialog, RejectRegistrationDialog } from "@/features/registrations/components/review-dialogs";
 import { listRegistrationRequests } from "@/features/registrations/queries";
+import { TeacherRequestCard } from "@/features/teacher-requests/components/teacher-request-card";
+import { listPendingTeacherRequests } from "@/features/teacher-requests/queries";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { REGISTRATION_STATUS_LABELS, STAGE_LABELS } from "@/lib/labels";
 
@@ -69,17 +72,18 @@ function SectionTitle({ title, count }: { title: string; count: number }) {
 }
 
 export default async function ApprovalsPage() {
-  const [{ pending, reviewed }, halaqaOptions, edits] = await Promise.all([
+  const [{ pending, reviewed }, halaqaOptions, edits, teacherRequests] = await Promise.all([
     listRegistrationRequests(),
     listHalaqaOptions(),
     listPendingEdits(),
+    listPendingTeacherRequests(),
   ]);
 
   return (
     <div className="space-y-8">
       <PageHeader
         title="طلبات الاعتماد"
-        count={pending.length + edits.length}
+        count={pending.length + edits.length + teacherRequests.length}
         description="تسجيلات الطلاب الجدد وتعديلات الطلاب على بياناتهم"
       />
 
@@ -149,7 +153,28 @@ export default async function ApprovalsPage() {
         </ul>
       )}
 
-      <SectionTitle title="تعديلات بيانات الطلاب" count={edits.length} />
+      <SectionTitle title="طلبات المحفّظين" count={teacherRequests.length} />
+      {teacherRequests.length === 0 ? (
+        <Empty className="rounded-2xl border border-dashed bg-card py-14">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <UserRoundCheckIcon />
+            </EmptyMedia>
+            <EmptyTitle>لا توجد طلبات من المحفّظين</EmptyTitle>
+            <EmptyDescription>عندما يضيف محفّظ طالباً أو يعدّل بياناته يظهر الطلب هنا.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {teacherRequests.map((request) => (
+            <li key={request.id}>
+              <TeacherRequestCard request={request} halaqaOptions={halaqaOptions} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <SectionTitle title="تعديلات الطلاب على بياناتهم" count={edits.length} />
       {edits.length === 0 ? (
         <Empty className="rounded-2xl border border-dashed bg-card py-14">
           <EmptyHeader>

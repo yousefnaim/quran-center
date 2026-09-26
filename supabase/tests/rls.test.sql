@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(21);
 
 -- -----------------------------------------------------------------------------
 -- Fixtures (inserted as the owner, bypassing RLS)
@@ -72,10 +72,19 @@ select throws_ok(
      values ('300000003', 'دخيل', '00000000-0000-0000-0000-0000000000d2') $$,
   '42501', null, 'teacher cannot add students to other halaqat'
 );
-select lives_ok(
+select throws_ok(
   $$ insert into public.students (national_id, full_name, halaqa_id)
      values ('300000004', 'طالب جديد', '00000000-0000-0000-0000-0000000000d1') $$,
-  'teacher can add students to own halaqa'
+  '42501', null, 'teacher cannot add students directly (needs an approved request)'
+);
+select lives_ok(
+  $$ update public.students set memorized_juz = 5, last_recitation_juz = 26, last_achievement = 'الملك'
+     where id = '00000000-0000-0000-0000-0000000000e1' $$,
+  'teacher updates memorization progress directly'
+);
+select throws_ok(
+  $$ update public.students set full_name = 'اسم معدل' where id = '00000000-0000-0000-0000-0000000000e1' $$,
+  '42501', 'requires_approval', 'teacher cannot change student details directly'
 );
 select throws_ok(
   $$ update public.students set national_id = '399999999' where id = '00000000-0000-0000-0000-0000000000e1' $$,
@@ -118,7 +127,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 -- Scoped to the fixtures so the test holds on a database with real data.
 select is(
   (select count(*)::int from public.students where national_id like '30000000_'),
-  3,
+  2,
   'admin sees every student'
 );
 select is(
