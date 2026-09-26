@@ -117,13 +117,16 @@ function TeacherForm({
             id="password"
             label="كلمة المرور"
             error={errorFor("password")}
-            description="6 أحرف على الأقل، سلّمها للمحفّظ بشكل آمن"
+            description="6 أحرف على الأقل. الحروف الكبيرة والصغيرة مختلفة، والأرقام العربية تُحفظ كأرقام إنجليزية."
             required
             className="sm:col-span-2"
           >
             <Input
               id="password"
               name="password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               type="text"
               dir="ltr"
               className="text-start"

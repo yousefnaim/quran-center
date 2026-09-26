@@ -49,6 +49,9 @@ export function ChangePasswordDialog({ open, onOpenChange }: Props) {
                 <Input
                   id={name}
                   name={name}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   type="password"
                   dir="ltr"
                   autoComplete={autoComplete}

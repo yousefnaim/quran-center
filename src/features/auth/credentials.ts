@@ -1,5 +1,7 @@
 import { createHmac } from "node:crypto";
 
+import { toAsciiDigits } from "@/lib/national-id";
+
 /**
  * Auth users are keyed by synthetic, never-delivered emails so a national ID
  * can act as the username. Staff (admin + teachers) share one namespace;
@@ -13,6 +15,23 @@ export function staffEmail(nationalId: string): string {
 
 export function studentEmail(nationalId: string): string {
   return `${nationalId}@student.${AUTH_EMAIL_DOMAIN}`;
+}
+
+/**
+ * Canonical form of a staff password: Arabic-Indic digits become ASCII and
+ * surrounding spaces are dropped, so "١٢٣٤٥٦" and "123456 " are the same
+ * password whichever keyboard set or typed it.
+ */
+export function normalizePassword(value: string): string {
+  return toAsciiDigits(value).trim();
+}
+
+/**
+ * Passwords to try at sign-in: the canonical form first, then the raw input
+ * for accounts whose password was stored before normalization existed.
+ */
+export function passwordCandidates(value: string): string[] {
+  return [...new Set([normalizePassword(value), value])].filter(Boolean);
 }
 
 /**

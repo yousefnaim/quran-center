@@ -7,13 +7,36 @@ import { actionError, INVALID_INPUT, UNEXPECTED_ERROR, type ActionResult } from 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { setRegistrationCookie } from "@/features/registrations/registration-cookie";
-import { staffEmail } from "./credentials";
+import { passwordCandidates, staffEmail } from "./credentials";
 import { ROLE_HOME } from "./routes";
 import { changePasswordSchema, staffLoginSchema, studentLoginSchema } from "./schemas";
 import { authorize } from "./session";
 import { ensureStudentAccount } from "./student-account";
 
 const INVALID_CREDENTIALS = "رقم الهوية أو كلمة المرور غير صحيحة";
+const USE_STUDENT_TAB = "هذا رقم هوية طالب، ادخل من تبويب «طالب» برقم الهوية فقط";
+const USE_STAFF_TAB = "هذا رقم هوية لحساب محفّظ أو إدارة، ادخل من تبويب «محفّظ / إدارة» بكلمة المرور";
+
+type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
+/** Tries the canonical password, then the raw input (passwords stored before normalization). */
+async function signInStaff(supabase: ServerClient, nationalId: string, rawPassword: string) {
+  for (const password of passwordCandidates(rawPassword)) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email: staffEmail(nationalId), password });
+    if (!error && data.user) return data.user;
+  }
+  return null;
+}
+
+/** Which kinds of account a national ID has, to point users to the right login tab. */
+async function accountKinds(nationalId: string) {
+  const admin = createAdminClient();
+  const [staff, student] = await Promise.all([
+    admin.from("profiles").select("id").eq("national_id", nationalId).in("role", ["admin", "teacher"]).maybeSingle(),
+    admin.from("students").select("id").eq("national_id", nationalId).maybeSingle(),
+  ]);
+  return { isStaff: Boolean(staff.data), isStudent: Boolean(student.data) };
+}
 
 export async function loginStaffAction(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const parsed = staffLoginSchema.safeParse({
@@ -23,16 +46,16 @@ export async function loginStaffAction(_prev: ActionResult | null, formData: For
   if (!parsed.success) return actionError(INVALID_INPUT, z.flattenError(parsed.error).fieldErrors);
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: staffEmail(parsed.data.nationalId),
-    password: parsed.data.password,
-  });
-  if (error || !data.user) return actionError(INVALID_CREDENTIALS);
+  const user = await signInStaff(supabase, parsed.data.nationalId, parsed.data.password);
+  if (!user) {
+    const { isStaff, isStudent } = await accountKinds(parsed.data.nationalId);
+    return actionError(!isStaff && isStudent ? USE_STUDENT_TAB : INVALID_CREDENTIALS);
+  }
 
   const { data: profile } = await supabase
     .from("profiles")
     .select("role, teacher:teachers(is_active)")
-    .eq("id", data.user.id)
+    .eq("id", user.id)
     .maybeSingle();
 
   if (!profile || profile.role === "student") {
@@ -61,6 +84,8 @@ export async function loginStudentAction(_prev: ActionResult | null, formData: F
   if (error) return actionError(UNEXPECTED_ERROR);
 
   if (!student) {
+    // A teacher/admin typing their ID in the student tab must not be sent to registration.
+    if ((await accountKinds(nationalId)).isStaff) return actionError(USE_STAFF_TAB);
     // Unknown ID → registration flow (pending/rejected state is shown there).
     await setRegistrationCookie(nationalId);
     redirect("/register");
@@ -98,11 +123,8 @@ export async function changePasswordAction(_prev: ActionResult | null, formData:
   if (!parsed.success) return actionError(INVALID_INPUT, z.flattenError(parsed.error).fieldErrors);
 
   const supabase = await createClient();
-  const { error: verifyError } = await supabase.auth.signInWithPassword({
-    email: staffEmail(user.nationalId),
-    password: parsed.data.currentPassword,
-  });
-  if (verifyError) {
+  const verified = await signInStaff(supabase, user.nationalId, parsed.data.currentPassword);
+  if (!verified) {
     return actionError(INVALID_INPUT, { currentPassword: ["كلمة المرور الحالية غير صحيحة"] });
   }
 

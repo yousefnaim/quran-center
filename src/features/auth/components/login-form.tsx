@@ -46,6 +46,9 @@ function StaffLoginForm() {
             <InputGroupInput
               id="staff-password"
               name="password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               type="password"
               autoComplete="current-password"
               dir="ltr"

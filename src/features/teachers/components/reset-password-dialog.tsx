@@ -54,6 +54,9 @@ function ResetForm({ teacherId, onDone }: { teacherId: string; onDone: () => voi
         <Input
           id="new-password"
           name="password"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           type="text"
           dir="ltr"
           className="text-start"
