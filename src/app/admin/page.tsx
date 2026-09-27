@@ -3,6 +3,7 @@ import {
   BadgeCheckIcon,
   BookOpenTextIcon,
   ClipboardCheckIcon,
+  ScrollTextIcon,
   SparklesIcon,
   UserRoundCheckIcon,
   UsersRoundIcon,
@@ -41,7 +42,7 @@ export default async function AdminDashboardPage() {
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="إحصائيات">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="إحصائيات">
         <StatCard label="الطلاب" value={stats.students} icon={UsersRoundIcon} href="/admin/students" />
         <StatCard
           label="المحفّظون"
@@ -51,6 +52,13 @@ export default async function AdminDashboardPage() {
           href="/admin/teachers"
         />
         <StatCard label="الحلقات" value={stats.halaqat} icon={BookOpenTextIcon} href="/admin/halaqat" />
+        <StatCard
+          label="دورات الأحكام"
+          value={stats.tajweed_courses}
+          icon={ScrollTextIcon}
+          tone="gold"
+          href="/admin/tajweed"
+        />
         <StatCard
           label="مكفولون"
           value={stats.sponsored}
@@ -65,14 +73,17 @@ export default async function AdminDashboardPage() {
           tone="gold"
           href="/admin/students?sponsorship=candidate"
         />
-        <StatCard
-          label="طلبات بانتظار الاعتماد"
-          value={stats.pending_registrations + stats.pending_edits}
-          icon={ClipboardCheckIcon}
-          tone={stats.pending_registrations + stats.pending_edits > 0 ? "warning" : "muted"}
-          href="/admin/approvals"
-          hint={`${stats.pending_registrations} تسجيل جديد · ${stats.pending_edits} تعديل وطلب محفّظ`}
-        />
+        {/* Spans two columns so seven cards fill whole rows. */}
+        <div className="sm:col-span-2">
+          <StatCard
+            label="طلبات بانتظار الاعتماد"
+            value={stats.pending_registrations + stats.pending_edits}
+            icon={ClipboardCheckIcon}
+            tone={stats.pending_registrations + stats.pending_edits > 0 ? "warning" : "muted"}
+            href="/admin/approvals"
+            hint={`${stats.pending_registrations} تسجيل جديد · ${stats.pending_edits} تعديل وطلب محفّظ`}
+          />
+        </div>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-5">

@@ -3,7 +3,7 @@
  * Supabase Admin API, because auth users cannot be created from plain SQL.
  *
  *   npm run seed:admin          # admin only, from ADMIN_* env vars
- *   npm run seed:demo           # admin + demo halaqat, teachers and students
+ *   npm run seed:demo           # admin + demo halaqat, teachers, students, a supervisor and a tajweed course
  */
 import { createClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
@@ -23,12 +23,14 @@ const supabase = createClient<Database>(required("NEXT_PUBLIC_SUPABASE_URL"), re
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-async function ensureStaff(role: "admin" | "teacher", nationalId: string, fullName: string, password: string) {
+type StaffRole = "admin" | "teacher" | "supervisor";
+
+async function ensureStaff(role: StaffRole, nationalId: string, fullName: string, password: string) {
   const { data: existing } = await supabase
     .from("profiles")
     .select("id")
     .eq("national_id", nationalId)
-    .in("role", ["admin", "teacher"])
+    .in("role", ["admin", "teacher", "supervisor"])
     .maybeSingle();
   if (existing) {
     console.log(`• ${role} ${nationalId} already exists`);
@@ -55,6 +57,12 @@ async function ensureStaff(role: "admin" | "teacher", nationalId: string, fullNa
     const { error: teacherError } = await supabase.from("teachers").insert({ id: data.user.id });
     if (teacherError) throw teacherError;
   }
+  if (role === "supervisor") {
+    const { error: supervisorError } = await supabase
+      .from("supervisors")
+      .insert({ id: data.user.id, stages: ["preparatory"] });
+    if (supervisorError) throw supervisorError;
+  }
 
   console.log(`✓ created ${role} ${nationalId} (${fullName})`);
   return data.user.id;
@@ -70,8 +78,10 @@ const FIRST_NAMES = ["أحمد", "محمد", "يوسف", "عبد الله", "ع�
 const FAMILY_NAMES = ["أبو كميل", "شبانة", "الحصري", "كلخ", "طه", "أبو حية", "سكيك", "المطوق"];
 
 async function seedDemo() {
+  const teacherIds: string[] = [];
   for (const [index, halaqa] of DEMO_HALAQAT.entries()) {
     const teacherId = await ensureStaff("teacher", halaqa.teacher.id, halaqa.teacher.name, "teacher123");
+    teacherIds.push(teacherId);
 
     const { data: existing } = await supabase.from("halaqat").select("id").eq("name", halaqa.name).maybeSingle();
     let halaqaId = existing?.id;
@@ -90,11 +100,15 @@ async function seedDemo() {
       sponsorship: (["none", "candidate", "sponsored"] as const)[i % 3],
       memorized_juz: (i * 1.5) % 30,
       halaqa_id: halaqaId,
+      stage: (["primary", "preparatory", "secondary"] as const)[i % 3],
     }));
     const { error } = await supabase.from("students").upsert(students, { onConflict: "national_id" });
     if (error) throw error;
     console.log(`✓ ${halaqa.name}: ${students.length} students`);
   }
+
+  await ensureStaff("supervisor", "450000001", "عبد الرحمن يوسف أبو ريا", "supervisor123");
+  await seedTajweedCourse(teacherIds[0]);
 
   const { data: pending } = await supabase
     .from("registration_requests")
@@ -111,6 +125,48 @@ async function seedDemo() {
     if (error) throw error;
     console.log("✓ 1 pending registration request");
   }
+}
+
+/** One running course taught by the first demo teacher, with students from every halaqa. */
+async function seedTajweedCourse(teacherId: string | undefined) {
+  const name = "دورة أحكام التجويد — المستوى الأول";
+  const { data: existing } = await supabase.from("tajweed_courses").select("id").eq("name", name).maybeSingle();
+  if (existing) {
+    console.log("• tajweed course already exists");
+    return;
+  }
+
+  const today = new Date();
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const { data: course, error } = await supabase
+    .from("tajweed_courses")
+    .insert({
+      name,
+      level: "beginner",
+      location: "مصلى المسجد الرئيسي",
+      days: [6, 1],
+      start_time: "16:30",
+      end_time: "17:30",
+      start_date: iso(new Date(today.getTime() - 21 * 86_400_000)),
+      end_date: iso(new Date(today.getTime() + 60 * 86_400_000)),
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+
+  if (teacherId) await supabase.from("tajweed_course_teachers").insert({ course_id: course.id, teacher_id: teacherId });
+
+  const { data: students } = await supabase
+    .from("students")
+    .select("id")
+    .like("national_id", "42000%")
+    .order("national_id")
+    .limit(6);
+  const { error: enrollError } = await supabase
+    .from("tajweed_enrollments")
+    .insert((students ?? []).map((s) => ({ course_id: course.id, student_id: s.id })));
+  if (enrollError) throw enrollError;
+  console.log(`✓ tajweed course with ${students?.length ?? 0} students`);
 }
 
 async function main() {

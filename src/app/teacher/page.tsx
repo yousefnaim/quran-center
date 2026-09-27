@@ -1,4 +1,4 @@
-import { BookOpenTextIcon, UsersRoundIcon } from "lucide-react";
+import { BookOpenTextIcon, ScrollTextIcon, UsersRoundIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -7,21 +7,32 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { requireRole } from "@/features/auth/session";
 import { HalaqaCard } from "@/features/halaqat/components/halaqa-card";
 import { listHalaqat } from "@/features/halaqat/queries";
+import { listCourses } from "@/features/tajweed/queries";
 
 export const metadata: Metadata = { title: "حلقاتي" };
 
 export default async function TeacherHomePage() {
   const user = await requireRole("teacher");
-  const halaqat = await listHalaqat();
+  const [halaqat, courses] = await Promise.all([listHalaqat(), listCourses()]);
   const totalStudents = halaqat.reduce((sum, h) => sum + h.student_count, 0);
 
   return (
     <div className="space-y-8">
-      <PageHeader title={`السلام عليكم، ${user.fullName.split(" ")[0]}`} description="حلقاتك وطلابك في مكان واحد" />
+      <PageHeader
+        title={`السلام عليكم، ${user.fullName.split(" ")[0]}`}
+        description="حلقاتك ودوراتك وطلابك في مكان واحد"
+      />
 
-      <section className="grid gap-4 sm:grid-cols-2" aria-label="إحصائيات">
+      <section className="grid gap-4 sm:grid-cols-3" aria-label="إحصائيات">
         <StatCard label="حلقاتي" value={halaqat.length} icon={BookOpenTextIcon} />
         <StatCard label="طلابي" value={totalStudents} icon={UsersRoundIcon} tone="gold" href="/teacher/students" />
+        <StatCard
+          label="دورات الأحكام"
+          value={courses.length}
+          icon={ScrollTextIcon}
+          hint={courses.length ? `${courses.filter((c) => c.status === "active").length} جارية` : undefined}
+          href="/teacher/tajweed"
+        />
       </section>
 
       <section className="space-y-4">

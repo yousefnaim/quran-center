@@ -26,6 +26,8 @@ import { EditableInfoRow, InfoRow, ProfileSection } from "@/features/profile-edi
 import { EXPECTED_FIELDS, FIELD_LABELS, missingFields, type EditChanges } from "@/features/profile-edits/fields";
 import { getMyStudentProfile } from "@/features/profile-edits/queries";
 import { WhatsAppGroupButton } from "@/features/halaqat/components/whatsapp-group-button";
+import { StudentTajweedCourses } from "@/features/tajweed/components/student-tajweed-courses";
+import { getMyTajweedCourses } from "@/features/tajweed/queries";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { APP_NAME, APP_SUBTITLE } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -107,7 +109,7 @@ function ProgressCard({
 
 export default async function StudentHomePage() {
   const user = await requireRole("student");
-  const profile = await getMyStudentProfile(user.id);
+  const [profile, tajweedCourses] = await Promise.all([getMyStudentProfile(user.id), getMyTajweedCourses()]);
 
   const request = profile?.latestRequest ?? null;
   const pending: EditChanges = request?.status === "pending" ? request.changes : {};
@@ -267,6 +269,8 @@ export default async function StudentHomePage() {
                 value={profile.lastAchievement ? `سورة ${profile.lastAchievement}` : "—"}
               />
             </section>
+
+            <StudentTajweedCourses courses={tajweedCourses} />
 
             <div className="grid gap-6 lg:grid-cols-2">
               <ProfileSection

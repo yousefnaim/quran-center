@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 
-import { buildHalaqatWorkbook, buildStudentsWorkbook } from "./students-workbook";
+import { buildCourseWorkbook, buildHalaqatWorkbook, buildStudentsWorkbook } from "./students-workbook";
 
 async function firstSheet(buffer: Buffer) {
   const workbook = new ExcelJS.Workbook();
@@ -64,5 +64,38 @@ describe("students workbook", () => {
     expect(sheet.getRow(4).getCell(3).value).toBe("—");
     expect(sheet.getRow(4).getCell(4).value).toBe(12);
     expect(sheet.getRow(4).getCell(6).value).toBe("https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv");
+  });
+
+  it("exports a course roster with attendance rates and course facts", async () => {
+    const sheet = await firstSheet(
+      await buildCourseWorkbook(
+        {
+          name: "دورة الأحكام",
+          level: "beginner",
+          teacherNames: ["خليل"],
+          schedule: "السبت، الإثنين · 4:30 م – 5:30 م",
+          location: "المسجد",
+          period: "من 1 أكتوبر إلى 31 ديسمبر",
+        },
+        [
+          {
+            full_name: "أحمد",
+            national_id: "012345678",
+            stage: "primary",
+            halaqa_name: null,
+            guardian_name: null,
+            guardian_phone: "0599000000",
+            present: 3,
+            absent: 1,
+            excused: 0,
+          },
+        ],
+      ),
+    );
+    const row = sheet.getRow(4);
+    expect(row.getCell(2).value).toBe("أحمد");
+    expect(row.getCell(5).value).toBe("بدون حلقة");
+    expect(row.getCell(11).value).toBe("75%");
+    expect(sheet.getRow(6).getCell(2).value).toBe("تمهيدي");
   });
 });

@@ -11,6 +11,7 @@ const statsSchema = z.object({
   sponsored: z.number(),
   candidates: z.number(),
   unassigned: z.number(),
+  tajweed_courses: z.number(),
   pending_registrations: z.number(),
   pending_edits: z.number(),
 });

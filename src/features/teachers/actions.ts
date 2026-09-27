@@ -17,7 +17,7 @@ import { staffEmail } from "@/features/auth/credentials";
 import { authorize } from "@/features/auth/session";
 import { createTeacherSchema, readTeacherForm, resetPasswordSchema, updateTeacherSchema } from "./schemas";
 
-const DUPLICATE_ID = "يوجد حساب إداري أو محفّظ بنفس رقم الهوية";
+const DUPLICATE_ID = "يوجد حساب إداري أو محفّظ أو مشرف بنفس رقم الهوية";
 const NOT_FOUND = "المحفّظ غير موجود";
 
 function revalidateTeacherViews() {

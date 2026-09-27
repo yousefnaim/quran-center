@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 
-import { APP_NAME, APP_SUBTITLE, SPONSORSHIP_LABELS, STAGE_LABELS } from "@/lib/labels";
+import { APP_NAME, APP_SUBTITLE, SPONSORSHIP_LABELS, STAGE_LABELS, TAJWEED_LEVEL_LABELS } from "@/lib/labels";
 
 export type StudentExportRow = {
   full_name: string;
@@ -17,6 +17,27 @@ export type StudentExportRow = {
   guardian_relation: string | null;
   last_recitation_juz: number | null;
   last_achievement: string | null;
+};
+
+export type CourseExportRow = {
+  full_name: string;
+  national_id: string;
+  stage: keyof typeof STAGE_LABELS | null;
+  halaqa_name: string | null;
+  guardian_name: string | null;
+  guardian_phone: string | null;
+  present: number;
+  absent: number;
+  excused: number;
+};
+
+export type CourseExportInfo = {
+  name: string;
+  level: keyof typeof TAJWEED_LEVEL_LABELS;
+  teacherNames: string[];
+  schedule: string;
+  location: string;
+  period: string;
 };
 
 export type HalaqaExportRow = {
@@ -160,6 +181,61 @@ export async function buildHalaqatWorkbook(rows: HalaqaExportRow[]): Promise<Buf
       whatsapp_url: row.whatsapp_url ?? "—",
     })),
   );
+  return Buffer.from(await workbook.xlsx.writeBuffer());
+}
+
+export async function buildCourseWorkbook(course: CourseExportInfo, rows: CourseExportRow[]): Promise<Buffer> {
+  const workbook = newWorkbook();
+  const sheet = buildSheet(
+    workbook,
+    "طلاب الدورة",
+    course.name,
+    [
+      { header: "#", key: "index", width: 6, numeric: true },
+      { header: "اسم الطالب", key: "full_name", width: 32 },
+      { header: "رقم الهوية", key: "national_id", width: 14, numeric: true },
+      { header: "المرحلة", key: "stage", width: 12, numeric: true },
+      { header: "الحلقة", key: "halaqa", width: 28 },
+      { header: "اسم ولي الأمر", key: "guardian_name", width: 28 },
+      { header: "هاتف ولي الأمر", key: "guardian_phone", width: 16, numeric: true },
+      { header: "حضور", key: "present", width: 9, numeric: true },
+      { header: "غياب", key: "absent", width: 9, numeric: true },
+      { header: "بعذر", key: "excused", width: 9, numeric: true },
+      { header: "نسبة الحضور", key: "rate", width: 12, numeric: true },
+    ],
+    rows.map((row, i) => {
+      const total = row.present + row.absent + row.excused;
+      return {
+        index: i + 1,
+        full_name: row.full_name,
+        national_id: row.national_id,
+        stage: row.stage ? STAGE_LABELS[row.stage] : "—",
+        halaqa: row.halaqa_name ?? "بدون حلقة",
+        guardian_name: row.guardian_name ?? "—",
+        guardian_phone: row.guardian_phone ?? "—",
+        present: row.present,
+        absent: row.absent,
+        excused: row.excused,
+        rate: total ? `${Math.round((row.present / total) * 100)}%` : "—",
+      };
+    }),
+  );
+
+  // Course facts under the table.
+  sheet.addRow([]);
+  for (const [label, value] of [
+    ["المستوى", TAJWEED_LEVEL_LABELS[course.level]],
+    ["المحفّظون", course.teacherNames.join("، ") || "—"],
+    ["الموعد", course.schedule],
+    ["المكان", course.location],
+    ["المدة", course.period],
+  ]) {
+    const row = sheet.addRow([label, value]);
+    row.getCell(1).font = { name: "Arial", bold: true, color: { argb: BRAND } };
+    row.getCell(2).font = { name: "Arial" };
+    sheet.mergeCells(row.number, 2, row.number, 6);
+  }
+
   return Buffer.from(await workbook.xlsx.writeBuffer());
 }
 

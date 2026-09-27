@@ -23,3 +23,9 @@ export function todayStamp(date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+/** "16:30" or "16:30:00" → "4:30 م". */
+export function formatClock(value: string): string {
+  const [h = 0, m = 0] = value.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`;
+}

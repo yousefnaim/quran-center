@@ -306,6 +306,306 @@ export type Database = {
           },
         ];
       };
+      supervisors: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          phone: string | null;
+          stages: Database["public"]["Enums"]["study_stage"][];
+        };
+        Insert: {
+          created_at?: string;
+          id: string;
+          is_active?: boolean;
+          phone?: string | null;
+          stages: Database["public"]["Enums"]["study_stage"][];
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          phone?: string | null;
+          stages?: Database["public"]["Enums"]["study_stage"][];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "supervisors_id_fkey";
+            columns: ["id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tajweed_attendance: {
+        Row: {
+          course_id: string;
+          recorded_at: string;
+          recorded_by: string | null;
+          session_date: string;
+          status: Database["public"]["Enums"]["attendance_status"];
+          student_id: string;
+        };
+        Insert: {
+          course_id: string;
+          recorded_at?: string;
+          recorded_by?: string | null;
+          session_date: string;
+          status: Database["public"]["Enums"]["attendance_status"];
+          student_id: string;
+        };
+        Update: {
+          course_id?: string;
+          recorded_at?: string;
+          recorded_by?: string | null;
+          session_date?: string;
+          status?: Database["public"]["Enums"]["attendance_status"];
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tajweed_attendance_course_id_student_id_fkey";
+            columns: ["course_id", "student_id"];
+            isOneToOne: false;
+            referencedRelation: "tajweed_enrollments";
+            referencedColumns: ["course_id", "student_id"];
+          },
+          {
+            foreignKeyName: "tajweed_attendance_recorded_by_fkey";
+            columns: ["recorded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tajweed_course_requests: {
+        Row: {
+          course_id: string;
+          created_at: string;
+          id: string;
+          kind: Database["public"]["Enums"]["tajweed_request_kind"];
+          payload: NonNullable<Json>;
+          reason: string | null;
+          rejection_reason: string | null;
+          requested_by: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          status: Database["public"]["Enums"]["registration_status"];
+          student_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          course_id: string;
+          created_at?: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["tajweed_request_kind"];
+          payload?: NonNullable<Json>;
+          reason?: string | null;
+          rejection_reason?: string | null;
+          requested_by?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: Database["public"]["Enums"]["registration_status"];
+          student_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          course_id?: string;
+          created_at?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["tajweed_request_kind"];
+          payload?: NonNullable<Json>;
+          reason?: string | null;
+          rejection_reason?: string | null;
+          requested_by?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: Database["public"]["Enums"]["registration_status"];
+          student_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tajweed_course_requests_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "tajweed_course_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_course_requests_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "tajweed_courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_course_requests_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_course_requests_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_course_requests_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tajweed_course_teachers: {
+        Row: {
+          assigned_at: string;
+          course_id: string;
+          teacher_id: string;
+        };
+        Insert: {
+          assigned_at?: string;
+          course_id: string;
+          teacher_id: string;
+        };
+        Update: {
+          assigned_at?: string;
+          course_id?: string;
+          teacher_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tajweed_course_teachers_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "tajweed_course_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_course_teachers_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "tajweed_courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_course_teachers_teacher_id_fkey";
+            columns: ["teacher_id"];
+            isOneToOne: false;
+            referencedRelation: "teacher_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_course_teachers_teacher_id_fkey";
+            columns: ["teacher_id"];
+            isOneToOne: false;
+            referencedRelation: "teachers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tajweed_courses: {
+        Row: {
+          created_at: string;
+          days: number[];
+          end_date: string;
+          end_time: string;
+          id: string;
+          level: Database["public"]["Enums"]["tajweed_level"];
+          location: string;
+          name: string;
+          notes: string | null;
+          start_date: string;
+          start_time: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          days: number[];
+          end_date: string;
+          end_time: string;
+          id?: string;
+          level?: Database["public"]["Enums"]["tajweed_level"];
+          location: string;
+          name: string;
+          notes?: string | null;
+          start_date: string;
+          start_time: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          days?: number[];
+          end_date?: string;
+          end_time?: string;
+          id?: string;
+          level?: Database["public"]["Enums"]["tajweed_level"];
+          location?: string;
+          name?: string;
+          notes?: string | null;
+          start_date?: string;
+          start_time?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      tajweed_enrollments: {
+        Row: {
+          course_id: string;
+          enrolled_at: string;
+          enrolled_by: string | null;
+          student_id: string;
+        };
+        Insert: {
+          course_id: string;
+          enrolled_at?: string;
+          enrolled_by?: string | null;
+          student_id: string;
+        };
+        Update: {
+          course_id?: string;
+          enrolled_at?: string;
+          enrolled_by?: string | null;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tajweed_enrollments_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "tajweed_course_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_enrollments_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "tajweed_courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_enrollments_enrolled_by_fkey";
+            columns: ["enrolled_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tajweed_enrollments_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       teacher_student_requests: {
         Row: {
           created_at: string;
@@ -431,6 +731,74 @@ export type Database = {
         };
         Relationships: [];
       };
+      supervisor_overview: {
+        Row: {
+          created_at: string | null;
+          full_name: string | null;
+          id: string | null;
+          is_active: boolean | null;
+          national_id: string | null;
+          phone: string | null;
+          stages: Database["public"]["Enums"]["study_stage"][] | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "supervisors_id_fkey";
+            columns: ["id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tajweed_course_overview: {
+        Row: {
+          created_at: string | null;
+          days: number[] | null;
+          end_date: string | null;
+          end_time: string | null;
+          id: string | null;
+          level: Database["public"]["Enums"]["tajweed_level"] | null;
+          location: string | null;
+          name: string | null;
+          notes: string | null;
+          start_date: string | null;
+          start_time: string | null;
+          student_count: number | null;
+          teachers: Json | null;
+        };
+        Insert: {
+          created_at?: string | null;
+          days?: number[] | null;
+          end_date?: string | null;
+          end_time?: string | null;
+          id?: string | null;
+          level?: Database["public"]["Enums"]["tajweed_level"] | null;
+          location?: string | null;
+          name?: string | null;
+          notes?: string | null;
+          start_date?: string | null;
+          start_time?: string | null;
+          student_count?: never;
+          teachers?: never;
+        };
+        Update: {
+          created_at?: string | null;
+          days?: number[] | null;
+          end_date?: string | null;
+          end_time?: string | null;
+          id?: string | null;
+          level?: Database["public"]["Enums"]["tajweed_level"] | null;
+          location?: string | null;
+          name?: string | null;
+          notes?: string | null;
+          start_date?: string | null;
+          start_time?: string | null;
+          student_count?: never;
+          teachers?: never;
+        };
+        Relationships: [];
+      };
       teacher_overview: {
         Row: {
           created_at: string | null;
@@ -457,18 +825,63 @@ export type Database = {
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json };
       approve_registration: { Args: { p_halaqa_id?: string; p_request_id: string }; Returns: string };
       approve_student_edit: { Args: { p_request_id: string }; Returns: undefined };
+      approve_tajweed_request: { Args: { p_request_id: string }; Returns: string };
       approve_teacher_request: { Args: { p_request_id: string }; Returns: string };
+      my_tajweed_courses: { Args: Record<PropertyKey, never>; Returns: Json };
+      record_tajweed_attendance: {
+        Args: { p_course_id: string; p_entries: Json; p_session_date: string };
+        Returns: number;
+      };
       save_halaqa: {
         Args: { p_id?: string; p_name: string; p_notes: string; p_teacher_ids: string[]; p_whatsapp_url?: string };
         Returns: string;
       };
+      save_tajweed_course: {
+        Args: {
+          p_days: number[];
+          p_end_date: string;
+          p_end_time: string;
+          p_id?: string;
+          p_level: Database["public"]["Enums"]["tajweed_level"];
+          p_location: string;
+          p_name: string;
+          p_notes: string;
+          p_start_date: string;
+          p_start_time: string;
+          p_teacher_ids: string[];
+        };
+        Returns: string;
+      };
+      set_tajweed_enrollments: {
+        Args: { p_add?: string[]; p_course_id: string; p_remove?: string[] };
+        Returns: undefined;
+      };
       set_teacher_halaqat: { Args: { p_halaqa_ids: string[]; p_teacher_id: string }; Returns: undefined };
+      tajweed_course_roster: {
+        Args: { p_course_id: string };
+        Returns: {
+          absent: number;
+          enrolled_at: string;
+          excused: number;
+          full_name: string;
+          guardian_name: string;
+          guardian_phone: string;
+          halaqa_name: string;
+          national_id: string;
+          present: number;
+          stage: Database["public"]["Enums"]["study_stage"];
+          student_id: string;
+        }[];
+      };
     };
     Enums: {
-      app_role: "admin" | "teacher" | "student";
+      app_role: "admin" | "teacher" | "student" | "supervisor";
+      attendance_status: "present" | "absent" | "excused";
       registration_status: "pending" | "approved" | "rejected";
       sponsorship_status: "none" | "candidate" | "sponsored";
       study_stage: "primary" | "preparatory" | "secondary" | "dropped_out";
+      tajweed_level: "beginner" | "intermediate" | "advanced";
+      tajweed_request_kind: "update_course" | "remove_student";
       teacher_request_kind: "create" | "update";
     };
     CompositeTypes: {
@@ -577,10 +990,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "teacher", "student"],
+      app_role: ["admin", "teacher", "student", "supervisor"],
+      attendance_status: ["present", "absent", "excused"],
       registration_status: ["pending", "approved", "rejected"],
       sponsorship_status: ["none", "candidate", "sponsored"],
       study_stage: ["primary", "preparatory", "secondary", "dropped_out"],
+      tajweed_level: ["beginner", "intermediate", "advanced"],
+      tajweed_request_kind: ["update_course", "remove_student"],
       teacher_request_kind: ["create", "update"],
     },
   },

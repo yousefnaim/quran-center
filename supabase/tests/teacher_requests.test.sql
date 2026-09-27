@@ -66,7 +66,7 @@ select throws_ok(
   '42501', null, 'teacher cannot approve their own request'
 );
 select throws_ok(
-  $$ select public.approve_teacher_request((select id from public.teacher_student_requests where kind = 'create')) $$,
+  $$ select public.approve_teacher_request((select id from public.teacher_student_requests where kind = 'create' and payload ->> 'national_id' = '300000005')) $$,
   '42501', null, 'teacher cannot call the approval RPC'
 );
 reset role;
@@ -79,7 +79,7 @@ reset role;
 -- Admin ---------------------------------------------------------------------------------
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select lives_ok(
-  $$ select public.approve_teacher_request((select id from public.teacher_student_requests where kind = 'create')) $$,
+  $$ select public.approve_teacher_request((select id from public.teacher_student_requests where kind = 'create' and payload ->> 'national_id' = '300000005')) $$,
   'admin approves the new student'
 );
 select results_eq(
@@ -89,7 +89,7 @@ select results_eq(
   'approved creation inserts the student, credited to the requesting teacher'
 );
 select lives_ok(
-  $$ select public.approve_teacher_request((select id from public.teacher_student_requests where kind = 'update')) $$,
+  $$ select public.approve_teacher_request((select id from public.teacher_student_requests where kind = 'update' and student_id = '00000000-0000-0000-0000-0000000000e1')) $$,
   'admin approves the change'
 );
 select results_eq(

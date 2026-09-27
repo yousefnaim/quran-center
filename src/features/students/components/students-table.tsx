@@ -20,6 +20,8 @@ type StudentsTableProps = {
   /** Admin can delete and edit national IDs; teachers cannot. */
   canDelete?: boolean;
   restricted?: boolean;
+  /** Supervisors: no edit dialog or row actions. */
+  readOnly?: boolean;
   showHalaqa?: boolean;
   isFiltered?: boolean;
 };
@@ -69,6 +71,7 @@ export function StudentsTable({
   halaqaOptions,
   canDelete = false,
   restricted = false,
+  readOnly = false,
   showHalaqa = true,
   isFiltered = false,
 }: StudentsTableProps) {
@@ -164,15 +167,19 @@ export function StudentsTable({
             <span className="text-muted-foreground">—</span>
           ),
       },
-      {
-        id: "actions",
-        header: () => <span className="sr-only">إجراءات</span>,
-        cell: ({ row }) => <RowActions student={row.original} canDelete={canDelete} onEdit={openEditor} />,
-        enableSorting: false,
-        meta: { className: "w-24 text-end" },
-      },
+      ...(readOnly
+        ? []
+        : [
+            {
+              id: "actions",
+              header: () => <span className="sr-only">إجراءات</span>,
+              cell: ({ row }) => <RowActions student={row.original} canDelete={canDelete} onEdit={openEditor} />,
+              enableSorting: false,
+              meta: { className: "w-24 text-end" },
+            } satisfies DataTableColumn<StudentListItem>,
+          ]),
     ],
-    [canDelete, openEditor, showHalaqa],
+    [canDelete, openEditor, readOnly, showHalaqa],
   );
 
   const empty = isFiltered ? (
@@ -192,7 +199,9 @@ export function StudentsTable({
           <UsersRoundIcon />
         </EmptyMedia>
         <EmptyTitle>لا يوجد طلاب بعد</EmptyTitle>
-        <EmptyDescription>أضف أول طالب باستخدام زر «طالب جديد».</EmptyDescription>
+        <EmptyDescription>
+          {readOnly ? "يظهر هنا الطلاب فور تسجيلهم في المركز." : "أضف أول طالب باستخدام زر «طالب جديد»."}
+        </EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
@@ -203,7 +212,7 @@ export function StudentsTable({
         columns={columns}
         data={students}
         getRowId={(s) => s.id}
-        onRowClick={openEditor}
+        onRowClick={readOnly ? undefined : openEditor}
         empty={empty}
         renderMobileCard={(student) => (
           <article className="rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
@@ -214,7 +223,7 @@ export function StudentsTable({
                   {student.national_id}
                 </p>
               </div>
-              <RowActions student={student} canDelete={canDelete} onEdit={openEditor} />
+              {!readOnly && <RowActions student={student} canDelete={canDelete} onEdit={openEditor} />}
             </div>
             <dl className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 text-xs">
               {showHalaqa && (
@@ -257,13 +266,15 @@ export function StudentsTable({
           </article>
         )}
       />
-      <StudentFormDialog
-        student={editing ?? undefined}
-        open={editorOpen}
-        onOpenChange={setEditorOpen}
-        halaqaOptions={halaqaOptions}
-        restricted={restricted}
-      />
+      {!readOnly && (
+        <StudentFormDialog
+          student={editing ?? undefined}
+          open={editorOpen}
+          onOpenChange={setEditorOpen}
+          halaqaOptions={halaqaOptions}
+          restricted={restricted}
+        />
+      )}
     </>
   );
 }

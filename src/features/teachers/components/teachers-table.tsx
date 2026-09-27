@@ -5,12 +5,12 @@ import { useCallback, useMemo, useState } from "react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
+import { ResetPasswordDialog } from "@/components/shared/reset-password-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { deleteTeacherAction } from "../actions";
+import { deleteTeacherAction, resetTeacherPasswordAction } from "../actions";
 import type { TeacherOverview } from "../queries";
-import { ResetPasswordDialog } from "./reset-password-dialog";
 import { TeacherFormDialog } from "./teacher-form-dialog";
 
 type Props = {
@@ -25,8 +25,8 @@ function TeacherActions({ teacher, onEdit }: { teacher: TeacherOverview; onEdit:
         <PencilIcon />
       </Button>
       <ResetPasswordDialog
-        teacherId={teacher.id}
-        teacherName={teacher.full_name}
+        name={teacher.full_name}
+        action={resetTeacherPasswordAction.bind(null, teacher.id)}
         trigger={
           <Button variant="ghost" size="icon-sm" aria-label={`كلمة مرور جديدة لـ ${teacher.full_name}`}>
             <KeyRoundIcon />

@@ -15,7 +15,7 @@ import { ensureStudentAccount } from "./student-account";
 
 const INVALID_CREDENTIALS = "رقم الهوية أو كلمة المرور غير صحيحة";
 const USE_STUDENT_TAB = "هذا رقم هوية طالب، ادخل من تبويب «طالب» برقم الهوية فقط";
-const USE_STAFF_TAB = "هذا رقم هوية لحساب محفّظ أو إدارة، ادخل من تبويب «محفّظ / إدارة» بكلمة المرور";
+const USE_STAFF_TAB = "هذا رقم هوية لحساب محفّظ أو مشرف أو إدارة، ادخل من تبويب «محفّظ / إدارة» بكلمة المرور";
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -32,7 +32,12 @@ async function signInStaff(supabase: ServerClient, nationalId: string, rawPasswo
 async function accountKinds(nationalId: string) {
   const admin = createAdminClient();
   const [staff, student] = await Promise.all([
-    admin.from("profiles").select("id").eq("national_id", nationalId).in("role", ["admin", "teacher"]).maybeSingle(),
+    admin
+      .from("profiles")
+      .select("id")
+      .eq("national_id", nationalId)
+      .in("role", ["admin", "teacher", "supervisor"])
+      .maybeSingle(),
     admin.from("students").select("id").eq("national_id", nationalId).maybeSingle(),
   ]);
   return { isStaff: Boolean(staff.data), isStudent: Boolean(student.data) };
@@ -54,7 +59,7 @@ export async function loginStaffAction(_prev: ActionResult | null, formData: For
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, teacher:teachers(is_active)")
+    .select("role, teacher:teachers(is_active), supervisor:supervisors(is_active)")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -62,7 +67,10 @@ export async function loginStaffAction(_prev: ActionResult | null, formData: For
     await supabase.auth.signOut();
     return actionError(INVALID_CREDENTIALS);
   }
-  if (profile.role === "teacher" && profile.teacher?.is_active === false) {
+  if (
+    (profile.role === "teacher" && profile.teacher?.is_active === false) ||
+    (profile.role === "supervisor" && profile.supervisor?.is_active !== true)
+  ) {
     await supabase.auth.signOut();
     return actionError("هذا الحساب موقوف، يرجى مراجعة إدارة المركز");
   }
@@ -112,7 +120,7 @@ export async function logoutAction() {
 }
 
 export async function changePasswordAction(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
-  const user = await authorize("admin", "teacher");
+  const user = await authorize("admin", "teacher", "supervisor");
   if (!user) return actionError("انتهت الجلسة، يرجى تسجيل الدخول مجدداً");
 
   const parsed = changePasswordSchema.safeParse({

@@ -9,7 +9,7 @@ import { AppSidebar } from "./app-sidebar";
 import { UserMenu } from "./user-menu";
 
 type AppShellProps = {
-  user: SessionUser & { role: "admin" | "teacher" };
+  user: SessionUser & { role: "admin" | "teacher" | "supervisor" };
   badges?: Partial<Record<"approvals", number>>;
   children: React.ReactNode;
 };

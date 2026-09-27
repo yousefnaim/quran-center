@@ -25,12 +25,13 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, role, full_name, national_id, teacher:teachers(is_active)")
+    .select("id, role, full_name, national_id, teacher:teachers(is_active), supervisor:supervisors(is_active)")
     .eq("id", userId)
     .maybeSingle();
 
   if (!profile) return null;
   if (profile.role === "teacher" && profile.teacher?.is_active === false) return null;
+  if (profile.role === "supervisor" && profile.supervisor?.is_active !== true) return null;
 
   return {
     id: profile.id,

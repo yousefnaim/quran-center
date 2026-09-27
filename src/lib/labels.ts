@@ -10,6 +10,7 @@ export const APP_SUBTITLE = "مسجد الشيخ زايد — الكتيبة";
 export const ROLE_LABELS: Record<AppRole, string> = {
   admin: "مدير المركز",
   teacher: "محفّظ",
+  supervisor: "مشرف",
   student: "طالب",
 };
 
@@ -37,6 +38,9 @@ export const STAGE_VALUES = [
   "dropped_out",
 ] as const satisfies readonly StudyStage[];
 
+/** Stages a supervisor can follow (drop-outs belong to no stage). */
+export const SUPERVISED_STAGE_VALUES = ["primary", "preparatory", "secondary"] as const satisfies readonly StudyStage[];
+
 /** Suggestions for the free-text guardian relation field. */
 export const GUARDIAN_RELATIONS = ["والده", "والدته", "جده", "جدته", "عمه", "عمته", "خاله", "خالته", "أخوه"] as const;
 
@@ -44,4 +48,37 @@ export const REGISTRATION_STATUS_LABELS: Record<RegistrationStatus, string> = {
   pending: "بانتظار الاعتماد",
   approved: "معتمد",
   rejected: "مرفوض",
+};
+
+type TajweedLevel = Database["public"]["Enums"]["tajweed_level"];
+type AttendanceStatus = Database["public"]["Enums"]["attendance_status"];
+
+export const TAJWEED_LEVEL_LABELS: Record<TajweedLevel, string> = {
+  beginner: "تمهيدي",
+  intermediate: "متوسط",
+  advanced: "متقدم",
+};
+
+export const TAJWEED_LEVEL_VALUES = ["beginner", "intermediate", "advanced"] as const satisfies readonly TajweedLevel[];
+
+export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = {
+  present: "حاضر",
+  absent: "غائب",
+  excused: "بعذر",
+};
+
+export const ATTENDANCE_VALUES = ["present", "absent", "excused"] as const satisfies readonly AttendanceStatus[];
+
+/** Index = JS getDay() / Postgres dow (0 = Sunday). */
+export const WEEKDAY_LABELS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"] as const;
+
+/** Display order of weekdays for the center (the week starts on Saturday). */
+export const WEEKDAY_ORDER = [6, 0, 1, 2, 3, 4, 5] as const;
+
+export type TajweedCourseStatus = "upcoming" | "active" | "finished";
+
+export const TAJWEED_STATUS_LABELS: Record<TajweedCourseStatus, string> = {
+  upcoming: "قادمة",
+  active: "جارية",
+  finished: "منتهية",
 };

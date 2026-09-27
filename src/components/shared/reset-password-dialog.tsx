@@ -16,15 +16,18 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useFormAction } from "@/hooks/use-form-action";
-import { resetTeacherPasswordAction } from "../actions";
+import type { ActionResult } from "@/lib/action-result";
 
+type ResetAction = (prev: ActionResult | null, formData: FormData) => Promise<ActionResult>;
+
+/** Sets a new password for a staff account (teacher or supervisor) through the bound `action`. */
 export function ResetPasswordDialog({
-  teacherId,
-  teacherName,
+  name,
+  action,
   trigger,
 }: {
-  teacherId: string;
-  teacherName: string;
+  name: string;
+  action: ResetAction;
   trigger: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -35,18 +38,16 @@ export function ResetPasswordDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>تعيين كلمة مرور جديدة</DialogTitle>
-          <DialogDescription>{teacherName}</DialogDescription>
+          <DialogDescription>{name}</DialogDescription>
         </DialogHeader>
-        {open && <ResetForm teacherId={teacherId} onDone={() => setOpen(false)} />}
+        {open && <ResetForm action={action} onDone={() => setOpen(false)} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function ResetForm({ teacherId, onDone }: { teacherId: string; onDone: () => void }) {
-  const { onSubmit, pending, errorFor } = useFormAction(resetTeacherPasswordAction.bind(null, teacherId), {
-    onSuccess: onDone,
-  });
+function ResetForm({ action, onDone }: { action: ResetAction; onDone: () => void }) {
+  const { onSubmit, pending, errorFor } = useFormAction(action, { onSuccess: onDone });
 
   return (
     <form onSubmit={onSubmit} noValidate>

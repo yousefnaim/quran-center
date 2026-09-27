@@ -1,4 +1,4 @@
-import { ClipboardCheckIcon, UserRoundCheckIcon, UserRoundPenIcon } from "lucide-react";
+import { ClipboardCheckIcon, ScrollTextIcon, UserRoundCheckIcon, UserRoundPenIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -11,6 +11,8 @@ import { EditReviewCard } from "@/features/profile-edits/components/edit-review-
 import { listPendingEdits } from "@/features/profile-edits/queries";
 import { RegistrationReviewCard } from "@/features/registrations/components/registration-review-card";
 import { listRegistrationRequests } from "@/features/registrations/queries";
+import { TajweedRequestCard } from "@/features/tajweed/components/tajweed-request-card";
+import { listPendingTajweedRequests } from "@/features/tajweed/queries";
 import { TeacherRequestCard } from "@/features/teacher-requests/components/teacher-request-card";
 import { listPendingTeacherRequests } from "@/features/teacher-requests/queries";
 import { formatDateTime } from "@/lib/format";
@@ -57,19 +59,20 @@ function EmptySection({ icon, title, description }: { icon: React.ReactNode; tit
 }
 
 export default async function ApprovalsPage() {
-  const [{ pending, reviewed }, halaqaOptions, edits, teacherRequests] = await Promise.all([
+  const [{ pending, reviewed }, halaqaOptions, edits, teacherRequests, tajweedRequests] = await Promise.all([
     listRegistrationRequests(),
     listHalaqaOptions(),
     listPendingEdits(),
     listPendingTeacherRequests(),
+    listPendingTajweedRequests(),
   ]);
 
   return (
     <div className="space-y-8">
       <PageHeader
         title="طلبات الاعتماد"
-        count={pending.length + edits.length + teacherRequests.length}
-        description="تسجيلات الطلاب الجدد، وطلبات المحفّظين، وتعديلات الطلاب على بياناتهم"
+        count={pending.length + edits.length + teacherRequests.length + tajweedRequests.length}
+        description="تسجيلات الطلاب الجدد، وطلبات المحفّظين، ودورات الأحكام، وتعديلات الطلاب على بياناتهم"
       />
 
       <ReviewSection
@@ -106,6 +109,25 @@ export default async function ApprovalsPage() {
         {teacherRequests.map((request) => (
           <li key={request.id}>
             <TeacherRequestCard request={request} halaqaOptions={halaqaOptions} />
+          </li>
+        ))}
+      </ReviewSection>
+
+      <ReviewSection
+        id="tajweed-requests-title"
+        title="طلبات دورات الأحكام"
+        count={tajweedRequests.length}
+        empty={
+          <EmptySection
+            icon={<ScrollTextIcon />}
+            title="لا توجد طلبات على دورات الأحكام"
+            description="عندما يطلب محفّظ تعديل موعد دورته أو إزالة طالب منها يظهر الطلب هنا."
+          />
+        }
+      >
+        {tajweedRequests.map((request) => (
+          <li key={request.id}>
+            <TajweedRequestCard request={request} />
           </li>
         ))}
       </ReviewSection>

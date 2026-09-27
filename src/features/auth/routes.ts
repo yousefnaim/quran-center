@@ -2,6 +2,7 @@
 export const ROLE_HOME = {
   admin: "/admin",
   teacher: "/teacher",
+  supervisor: "/supervisor",
   student: "/student",
 } as const;
 

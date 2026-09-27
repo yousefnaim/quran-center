@@ -5,6 +5,8 @@ import {
   ClipboardCheckIcon,
   FileSpreadsheetIcon,
   LayoutDashboardIcon,
+  ScrollTextIcon,
+  ShieldCheckIcon,
   UserRoundCheckIcon,
   UsersRoundIcon,
   type LucideIcon,
@@ -28,7 +30,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import type { AppRole } from "@/features/auth/routes";
+import { ROLE_HOME, type AppRole } from "@/features/auth/routes";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; badgeKey?: "approvals"; exact?: boolean };
 
@@ -47,6 +49,8 @@ const NAV: Record<Exclude<AppRole, "student">, { label: string; items: NavItem[]
         { href: "/admin/students", label: "الطلاب", icon: UsersRoundIcon },
         { href: "/admin/teachers", label: "المحفّظون", icon: UserRoundCheckIcon },
         { href: "/admin/halaqat", label: "الحلقات", icon: BookOpenTextIcon },
+        { href: "/admin/tajweed", label: "دورات الأحكام", icon: ScrollTextIcon },
+        { href: "/admin/supervisors", label: "المشرفون", icon: ShieldCheckIcon },
       ],
     },
     {
@@ -60,6 +64,18 @@ const NAV: Record<Exclude<AppRole, "student">, { label: string; items: NavItem[]
       items: [
         { href: "/teacher", label: "حلقاتي", icon: BookOpenTextIcon, exact: true },
         { href: "/teacher/students", label: "طلابي", icon: UsersRoundIcon },
+        { href: "/teacher/tajweed", label: "دورات الأحكام", icon: ScrollTextIcon },
+      ],
+    },
+  ],
+  supervisor: [
+    {
+      label: "المتابعة",
+      items: [
+        { href: "/supervisor", label: "لوحة المتابعة", icon: LayoutDashboardIcon, exact: true },
+        { href: "/supervisor/students", label: "الطلاب", icon: UsersRoundIcon },
+        { href: "/supervisor/halaqat", label: "الحلقات", icon: BookOpenTextIcon },
+        { href: "/supervisor/tajweed", label: "دورات الأحكام", icon: ScrollTextIcon },
       ],
     },
   ],
@@ -82,7 +98,7 @@ export function AppSidebar({ role, badges, footer }: AppSidebarProps) {
     <Sidebar side="right" collapsible="icon" variant="inset">
       <SidebarHeader className="pb-2">
         <Link
-          href={role === "admin" ? "/admin" : "/teacher"}
+          href={ROLE_HOME[role]}
           className="rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <Logo withText size="sm" priority className="group-data-[collapsible=icon]:[&>span:last-child]:hidden" />

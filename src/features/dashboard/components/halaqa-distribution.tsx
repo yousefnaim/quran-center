@@ -3,7 +3,13 @@ import Link from "next/link";
 import type { HalaqaOverview } from "@/features/halaqat/queries";
 
 /** Horizontal bar chart of students per halaqa (pure CSS, RTL-aware). */
-export function HalaqaDistribution({ halaqat }: { halaqat: HalaqaOverview[] }) {
+export function HalaqaDistribution({
+  halaqat,
+  hrefBase = "/admin/halaqat",
+}: {
+  halaqat: HalaqaOverview[];
+  hrefBase?: string;
+}) {
   const max = Math.max(1, ...halaqat.map((h) => h.student_count));
 
   return (
@@ -13,7 +19,7 @@ export function HalaqaDistribution({ halaqat }: { halaqat: HalaqaOverview[] }) {
         return (
           <li key={h.id}>
             <Link
-              href={`/admin/halaqat/${h.id}`}
+              href={`${hrefBase}/${h.id}`}
               className="group block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
