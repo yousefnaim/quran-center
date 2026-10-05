@@ -69,6 +69,14 @@ export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = {
 
 export const ATTENDANCE_VALUES = ["present", "absent", "excused"] as const satisfies readonly AttendanceStatus[];
 
+export const CENTER_ATTENDANCE_VALUES = ["present", "absent", "late", "excused"] as const;
+export const CENTER_ATTENDANCE_LABELS: Record<(typeof CENTER_ATTENDANCE_VALUES)[number], string> = {
+  present: "حاضر",
+  absent: "غائب",
+  late: "متأخر",
+  excused: "معتذر",
+};
+
 /** Index = JS getDay() / Postgres dow (0 = Sunday). */
 export const WEEKDAY_LABELS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"] as const;
 

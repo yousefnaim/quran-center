@@ -15,6 +15,7 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { logoutAction } from "@/features/auth/actions";
 import { ChangePasswordDialog } from "@/features/auth/components/change-password-dialog";
+import { requestNavigation } from "@/lib/request-navigation";
 
 type UserMenuProps = {
   fullName: string;
@@ -60,7 +61,7 @@ export function UserMenu({ fullName, roleLabel, canChangePassword = true }: User
                 تغيير كلمة المرور
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem variant="destructive" onSelect={() => void logoutAction()}>
+            <DropdownMenuItem variant="destructive" onSelect={() => requestNavigation(() => void logoutAction())}>
               <LogOutIcon />
               تسجيل الخروج
             </DropdownMenuItem>

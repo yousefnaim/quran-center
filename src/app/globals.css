@@ -224,6 +224,21 @@
 }
 
 @layer utilities {
+  /* Keep modal scrollbars on the right while Arabic content remains RTL. */
+  .modal-scroll-right {
+    direction: ltr;
+  }
+  .modal-scroll-right > :not([dir]),
+  .modal-scroll-right [data-slot="scroll-area-viewport"] > :not([dir]) {
+    direction: rtl;
+  }
+  .modal-scroll-right [data-slot="scroll-area-viewport"] {
+    direction: ltr;
+  }
+  .modal-scroll-right [data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
+    right: 0 !important;
+    left: auto !important;
+  }
   /* Subtle geometric pattern inspired by Islamic star tiling, used on hero surfaces. */
   /* Drawn on a pseudo-element so it layers on top of bg-linear-* gradients instead of replacing them. */
   .bg-pattern {

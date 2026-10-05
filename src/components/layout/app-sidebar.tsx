@@ -2,6 +2,7 @@
 
 import {
   BookOpenTextIcon,
+  CalendarCheckIcon,
   ClipboardCheckIcon,
   FileSpreadsheetIcon,
   LayoutDashboardIcon,
@@ -47,6 +48,7 @@ const NAV: Record<Exclude<AppRole, "student">, { label: string; items: NavItem[]
       label: "المركز",
       items: [
         { href: "/admin/students", label: "الطلاب", icon: UsersRoundIcon },
+        { href: "/admin/attendance", label: "الحضور والغياب", icon: CalendarCheckIcon },
         { href: "/admin/teachers", label: "المحفّظون", icon: UserRoundCheckIcon },
         { href: "/admin/halaqat", label: "الحلقات", icon: BookOpenTextIcon },
         { href: "/admin/tajweed", label: "دورات الأحكام", icon: ScrollTextIcon },
@@ -63,7 +65,9 @@ const NAV: Record<Exclude<AppRole, "student">, { label: string; items: NavItem[]
       label: "المحفّظ",
       items: [
         { href: "/teacher", label: "حلقاتي", icon: BookOpenTextIcon, exact: true },
+        { href: "/teacher#my-attendance", label: "حضوري", icon: CalendarCheckIcon },
         { href: "/teacher/students", label: "طلابي", icon: UsersRoundIcon },
+        { href: "/teacher/attendance", label: "الحضور والغياب", icon: CalendarCheckIcon },
         { href: "/teacher/tajweed", label: "دورات الأحكام", icon: ScrollTextIcon },
       ],
     },

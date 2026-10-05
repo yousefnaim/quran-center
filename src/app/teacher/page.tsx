@@ -8,12 +8,14 @@ import { requireRole } from "@/features/auth/session";
 import { HalaqaCard } from "@/features/halaqat/components/halaqa-card";
 import { listHalaqat } from "@/features/halaqat/queries";
 import { listCourses } from "@/features/tajweed/queries";
+import { getMyAttendance } from "@/features/attendance/personal-queries";
+import { PersonalAttendanceHistory } from "@/features/attendance/components/personal-attendance";
 
 export const metadata: Metadata = { title: "حلقاتي" };
 
 export default async function TeacherHomePage() {
   const user = await requireRole("teacher");
-  const [halaqat, courses] = await Promise.all([listHalaqat(), listCourses()]);
+  const [halaqat, courses, attendance] = await Promise.all([listHalaqat(), listCourses(), getMyAttendance()]);
   const totalStudents = halaqat.reduce((sum, h) => sum + h.student_count, 0);
 
   return (
@@ -34,6 +36,8 @@ export default async function TeacherHomePage() {
           href="/teacher/tajweed"
         />
       </section>
+
+      <PersonalAttendanceHistory rows={attendance} role="teacher" />
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">الحلقات المسندة إليك</h2>

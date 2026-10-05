@@ -54,7 +54,7 @@ const BORDER = { style: "thin" as const, color: { argb: "FFD9DEDB" } };
 
 type Column = { header: string; key: string; width: number; numeric?: boolean };
 
-function buildSheet(
+export function buildSheet(
   workbook: ExcelJS.Workbook,
   sheetName: string,
   title: string,
@@ -106,7 +106,7 @@ function buildSheet(
   return sheet;
 }
 
-function newWorkbook() {
+export function newWorkbook() {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = APP_NAME;
   workbook.created = new Date();

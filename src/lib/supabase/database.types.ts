@@ -3,6 +3,156 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      attendance_changes: {
+        Row: {
+          actor_id: string | null;
+          actor_name: string;
+          after_value: NonNullable<Json>;
+          before_value: Json | null;
+          changed_at: string;
+          id: string;
+          revision: number;
+          sheet_id: string;
+        };
+        Insert: {
+          actor_id?: string | null;
+          actor_name: string;
+          after_value: NonNullable<Json>;
+          before_value?: Json | null;
+          changed_at?: string;
+          id?: string;
+          revision: number;
+          sheet_id: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          actor_name?: string;
+          after_value?: NonNullable<Json>;
+          before_value?: Json | null;
+          changed_at?: string;
+          id?: string;
+          revision?: number;
+          sheet_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_changes_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "attendance_changes_sheet_id_fkey";
+            columns: ["sheet_id"];
+            isOneToOne: false;
+            referencedRelation: "attendance_sheets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      attendance_entries: {
+        Row: {
+          full_name: string;
+          national_id: string;
+          participant_key: string;
+          participant_role: string;
+          sheet_id: string;
+          status: Database["public"]["Enums"]["center_attendance_status"] | null;
+        };
+        Insert: {
+          full_name: string;
+          national_id: string;
+          participant_key: string;
+          participant_role: string;
+          sheet_id: string;
+          status?: Database["public"]["Enums"]["center_attendance_status"] | null;
+        };
+        Update: {
+          full_name?: string;
+          national_id?: string;
+          participant_key?: string;
+          participant_role?: string;
+          sheet_id?: string;
+          status?: Database["public"]["Enums"]["center_attendance_status"] | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_entries_sheet_id_fkey";
+            columns: ["sheet_id"];
+            isOneToOne: false;
+            referencedRelation: "attendance_sheets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      attendance_sheets: {
+        Row: {
+          activity: string;
+          attendance_date: string;
+          completed: boolean;
+          halaqa_id: string | null;
+          id: string;
+          kind: string;
+          revision: number;
+          scope_key: string;
+          scope_name: string;
+          updated_at: string;
+          updated_by: string | null;
+          updated_by_name: string;
+        };
+        Insert: {
+          activity?: string;
+          attendance_date: string;
+          completed?: boolean;
+          halaqa_id?: string | null;
+          id?: string;
+          kind: string;
+          revision?: number;
+          scope_key: string;
+          scope_name: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          updated_by_name: string;
+        };
+        Update: {
+          activity?: string;
+          attendance_date?: string;
+          completed?: boolean;
+          halaqa_id?: string | null;
+          id?: string;
+          kind?: string;
+          revision?: number;
+          scope_key?: string;
+          scope_name?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          updated_by_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_sheets_halaqa_id_fkey";
+            columns: ["halaqa_id"];
+            isOneToOne: false;
+            referencedRelation: "halaqa_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "attendance_sheets_halaqa_id_fkey";
+            columns: ["halaqa_id"];
+            isOneToOne: false;
+            referencedRelation: "halaqat";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "attendance_sheets_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       halaqa_teachers: {
         Row: {
           assigned_at: string;
@@ -827,10 +977,32 @@ export type Database = {
       approve_student_edit: { Args: { p_request_id: string }; Returns: undefined };
       approve_tajweed_request: { Args: { p_request_id: string }; Returns: string };
       approve_teacher_request: { Args: { p_request_id: string }; Returns: string };
+      my_center_attendance: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          activity: string;
+          attendance_date: string;
+          scope_name: string;
+          sheet_id: string;
+          status: Database["public"]["Enums"]["center_attendance_status"];
+        }[];
+      };
       my_tajweed_courses: { Args: Record<PropertyKey, never>; Returns: Json };
       record_tajweed_attendance: {
         Args: { p_course_id: string; p_entries: Json; p_session_date: string };
         Returns: number;
+      };
+      save_center_attendance: {
+        Args: {
+          p_activity: string;
+          p_completed: boolean;
+          p_date: string;
+          p_entries: Json;
+          p_halaqa_id: string;
+          p_kind: string;
+          p_revision: number;
+        };
+        Returns: string;
       };
       save_halaqa: {
         Args: { p_id?: string; p_name: string; p_notes: string; p_teacher_ids: string[]; p_whatsapp_url?: string };
@@ -877,6 +1049,7 @@ export type Database = {
     Enums: {
       app_role: "admin" | "teacher" | "student" | "supervisor";
       attendance_status: "present" | "absent" | "excused";
+      center_attendance_status: "present" | "absent" | "late" | "excused";
       registration_status: "pending" | "approved" | "rejected";
       sponsorship_status: "none" | "candidate" | "sponsored";
       study_stage: "primary" | "preparatory" | "secondary" | "dropped_out";
@@ -992,6 +1165,7 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "teacher", "student", "supervisor"],
       attendance_status: ["present", "absent", "excused"],
+      center_attendance_status: ["present", "absent", "late", "excused"],
       registration_status: ["pending", "approved", "rejected"],
       sponsorship_status: ["none", "candidate", "sponsored"],
       study_stage: ["primary", "preparatory", "secondary", "dropped_out"],

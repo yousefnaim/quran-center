@@ -28,6 +28,8 @@ import { getMyStudentProfile } from "@/features/profile-edits/queries";
 import { WhatsAppGroupButton } from "@/features/halaqat/components/whatsapp-group-button";
 import { StudentTajweedCourses } from "@/features/tajweed/components/student-tajweed-courses";
 import { getMyTajweedCourses } from "@/features/tajweed/queries";
+import { getMyAttendance } from "@/features/attendance/personal-queries";
+import { PersonalAttendanceHistory } from "@/features/attendance/components/personal-attendance";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { APP_NAME, APP_SUBTITLE } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -109,7 +111,11 @@ function ProgressCard({
 
 export default async function StudentHomePage() {
   const user = await requireRole("student");
-  const [profile, tajweedCourses] = await Promise.all([getMyStudentProfile(user.id), getMyTajweedCourses()]);
+  const [profile, tajweedCourses, attendance] = await Promise.all([
+    getMyStudentProfile(user.id),
+    getMyTajweedCourses(),
+    getMyAttendance(),
+  ]);
 
   const request = profile?.latestRequest ?? null;
   const pending: EditChanges = request?.status === "pending" ? request.changes : {};
@@ -271,6 +277,7 @@ export default async function StudentHomePage() {
             </section>
 
             <StudentTajweedCourses courses={tajweedCourses} />
+            <PersonalAttendanceHistory rows={attendance} role="student" />
 
             <div className="grid gap-6 lg:grid-cols-2">
               <ProfileSection

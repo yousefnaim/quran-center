@@ -32,6 +32,10 @@ type DatePickerProps = {
   /** Form field name; the value is posted as `YYYY-MM-DD`. */
   name: string;
   defaultValue?: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
+  disabled?: boolean;
+  max?: string;
   placeholder?: string;
   className?: string;
 } & Pick<React.AriaAttributes, "aria-invalid" | "aria-describedby">;
@@ -41,11 +45,16 @@ export function DatePicker({
   id,
   name,
   defaultValue,
+  value: controlledValue,
+  onValueChange,
+  disabled,
+  max,
   placeholder = "اختر التاريخ",
   className,
   ...aria
 }: DatePickerProps) {
-  const [value, setValue] = useState(defaultValue ?? "");
+  const [localValue, setValue] = useState(defaultValue ?? "");
+  const value = controlledValue ?? localValue;
   const [open, setOpen] = useState(false);
   const selected = fromIso(value);
 
@@ -57,6 +66,7 @@ export function DatePicker({
           id={id}
           type="button"
           variant="outline"
+          disabled={disabled}
           className={cn(
             "w-full justify-between px-3 font-normal aria-invalid:border-destructive",
             !selected && "text-muted-foreground",
@@ -76,9 +86,14 @@ export function DatePicker({
           locale={arEG}
           weekStartsOn={6}
           selected={selected}
+          disabled={max ? { after: fromIso(max)! } : undefined}
           defaultMonth={selected}
           onSelect={(date) => {
-            if (date) setValue(toIso(date));
+            if (date) {
+              const next = toIso(date);
+              if (controlledValue === undefined) setValue(next);
+              onValueChange?.(next);
+            }
             setOpen(false);
           }}
           autoFocus
