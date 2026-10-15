@@ -153,6 +153,39 @@ export type Database = {
           },
         ];
       };
+      exam_types: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_active: boolean;
+          name: string;
+          pass_mark: number;
+          scope: Database["public"]["Enums"]["exam_scope"];
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          pass_mark?: number;
+          scope: Database["public"]["Enums"]["exam_scope"];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          pass_mark?: number;
+          scope?: Database["public"]["Enums"]["exam_scope"];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       halaqa_teachers: {
         Row: {
           assigned_at: string;
@@ -360,6 +393,109 @@ export type Database = {
             columns: ["student_id"];
             isOneToOne: false;
             referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      student_exams: {
+        Row: {
+          created_at: string;
+          exam_date: string | null;
+          exam_type_id: string;
+          grade: Database["public"]["Enums"]["exam_grade"] | null;
+          id: string;
+          juz_count: number | null;
+          notes: string | null;
+          rejection_reason: string | null;
+          requested_by: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          score: number | null;
+          status: Database["public"]["Enums"]["exam_status"];
+          student_id: string;
+          subject: string | null;
+          tajweed_course_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          exam_date?: string | null;
+          exam_type_id: string;
+          grade?: Database["public"]["Enums"]["exam_grade"] | null;
+          id?: string;
+          juz_count?: number | null;
+          notes?: string | null;
+          rejection_reason?: string | null;
+          requested_by?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          score?: number | null;
+          status?: Database["public"]["Enums"]["exam_status"];
+          student_id: string;
+          subject?: string | null;
+          tajweed_course_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          exam_date?: string | null;
+          exam_type_id?: string;
+          grade?: Database["public"]["Enums"]["exam_grade"] | null;
+          id?: string;
+          juz_count?: number | null;
+          notes?: string | null;
+          rejection_reason?: string | null;
+          requested_by?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          score?: number | null;
+          status?: Database["public"]["Enums"]["exam_status"];
+          student_id?: string;
+          subject?: string | null;
+          tajweed_course_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "student_exams_exam_type_id_fkey";
+            columns: ["exam_type_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_types";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "student_exams_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "student_exams_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "student_exams_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "student_exams_tajweed_course_id_fkey";
+            columns: ["tajweed_course_id"];
+            isOneToOne: false;
+            referencedRelation: "tajweed_course_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "student_exams_tajweed_course_id_fkey";
+            columns: ["tajweed_course_id"];
+            isOneToOne: false;
+            referencedRelation: "tajweed_courses";
             referencedColumns: ["id"];
           },
         ];
@@ -977,6 +1113,13 @@ export type Database = {
       approve_student_edit: { Args: { p_request_id: string }; Returns: undefined };
       approve_tajweed_request: { Args: { p_request_id: string }; Returns: string };
       approve_teacher_request: { Args: { p_request_id: string }; Returns: string };
+      exam_tajweed_courses: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          name: string;
+        }[];
+      };
       my_center_attendance: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1050,6 +1193,9 @@ export type Database = {
       app_role: "admin" | "teacher" | "student" | "supervisor";
       attendance_status: "present" | "absent" | "excused";
       center_attendance_status: "present" | "absent" | "late" | "excused";
+      exam_grade: "excellent" | "very_good" | "good" | "acceptable";
+      exam_scope: "juz" | "tajweed" | "general";
+      exam_status: "requested" | "candidate" | "passed" | "failed" | "rejected";
       registration_status: "pending" | "approved" | "rejected";
       sponsorship_status: "none" | "candidate" | "sponsored";
       study_stage: "primary" | "preparatory" | "secondary" | "dropped_out";
@@ -1166,6 +1312,9 @@ export const Constants = {
       app_role: ["admin", "teacher", "student", "supervisor"],
       attendance_status: ["present", "absent", "excused"],
       center_attendance_status: ["present", "absent", "late", "excused"],
+      exam_grade: ["excellent", "very_good", "good", "acceptable"],
+      exam_scope: ["juz", "tajweed", "general"],
+      exam_status: ["requested", "candidate", "passed", "failed", "rejected"],
       registration_status: ["pending", "approved", "rejected"],
       sponsorship_status: ["none", "candidate", "sponsored"],
       study_stage: ["primary", "preparatory", "secondary", "dropped_out"],
