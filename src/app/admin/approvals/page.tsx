@@ -1,4 +1,10 @@
-import { ClipboardCheckIcon, ScrollTextIcon, UserRoundCheckIcon, UserRoundPenIcon } from "lucide-react";
+import {
+  ClipboardCheckIcon,
+  GraduationCapIcon,
+  ScrollTextIcon,
+  UserRoundCheckIcon,
+  UserRoundPenIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -6,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ExamRequestCard } from "@/features/exams/components/exam-request-card";
+import { listPendingExamRequests } from "@/features/exams/queries";
 import { listHalaqaOptions } from "@/features/halaqat/queries";
 import { EditReviewCard } from "@/features/profile-edits/components/edit-review-card";
 import { listPendingEdits } from "@/features/profile-edits/queries";
@@ -59,20 +67,22 @@ function EmptySection({ icon, title, description }: { icon: React.ReactNode; tit
 }
 
 export default async function ApprovalsPage() {
-  const [{ pending, reviewed }, halaqaOptions, edits, teacherRequests, tajweedRequests] = await Promise.all([
-    listRegistrationRequests(),
-    listHalaqaOptions(),
-    listPendingEdits(),
-    listPendingTeacherRequests(),
-    listPendingTajweedRequests(),
-  ]);
+  const [{ pending, reviewed }, halaqaOptions, edits, teacherRequests, tajweedRequests, examRequests] =
+    await Promise.all([
+      listRegistrationRequests(),
+      listHalaqaOptions(),
+      listPendingEdits(),
+      listPendingTeacherRequests(),
+      listPendingTajweedRequests(),
+      listPendingExamRequests(),
+    ]);
 
   return (
     <div className="space-y-8">
       <PageHeader
         title="طلبات الاعتماد"
-        count={pending.length + edits.length + teacherRequests.length + tajweedRequests.length}
-        description="تسجيلات الطلاب الجدد، وطلبات المحفّظين، ودورات الأحكام، وتعديلات الطلاب على بياناتهم"
+        count={pending.length + edits.length + teacherRequests.length + tajweedRequests.length + examRequests.length}
+        description="تسجيلات الطلاب الجدد، وطلبات المحفّظين، ودورات الأحكام، وترشيحات الاختبارات، وتعديلات الطلاب على بياناتهم"
       />
 
       <ReviewSection
@@ -128,6 +138,25 @@ export default async function ApprovalsPage() {
         {tajweedRequests.map((request) => (
           <li key={request.id}>
             <TajweedRequestCard request={request} />
+          </li>
+        ))}
+      </ReviewSection>
+
+      <ReviewSection
+        id="exams-title"
+        title="ترشيحات الاختبارات"
+        count={examRequests.length}
+        empty={
+          <EmptySection
+            icon={<GraduationCapIcon />}
+            title="لا توجد ترشيحات بانتظار الاعتماد"
+            description="عندما يرشّح محفّظ طالباً لاختبار يظهر الطلب هنا."
+          />
+        }
+      >
+        {examRequests.map((request) => (
+          <li key={request.id}>
+            <ExamRequestCard request={request} />
           </li>
         ))}
       </ReviewSection>
