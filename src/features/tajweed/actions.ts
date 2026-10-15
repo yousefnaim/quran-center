@@ -87,7 +87,11 @@ export async function deleteCourseAction(courseId: string): Promise<ActionResult
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("tajweed_courses").delete().eq("id", courseId).select("id");
-  if (error) return actionError(dbErrorMessage(error));
+  if (error) {
+    // Exam records reference the course (on delete restrict).
+    if (error.code === "23503") return actionError("لا يمكن حذف الدورة لأن لها اختبارات مسجّلة");
+    return actionError(dbErrorMessage(error));
+  }
   if (!data.length) return actionError(COURSE_NOT_FOUND);
 
   revalidateCourseViews();
