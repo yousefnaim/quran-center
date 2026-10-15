@@ -9,7 +9,12 @@ type FieldErrors = Record<string, string[] | undefined>;
 export type FormParse<T> = { success: true; data: T } | { success: false; fieldErrors: FieldErrors };
 
 const cleanText = (v: string) => v.trim().replace(/\s+/g, " ");
-const isIsoDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+/** A real calendar date: `Date.parse` alone rolls 2026-02-30 over to March 1, so require the round-trip. */
+const isIsoDate = (v: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const date = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === v;
+};
 
 const wholeNumber = (label: string, min: number, max: number) =>
   z
@@ -195,7 +200,14 @@ export function parseExamRecordForm(formData: FormData, scope: ExamScope): FormP
   const subject = subjectSchema(scope).safeParse(readSubject(formData));
   const common = { examDate: formData.get("examDate"), notes: formData.get("notes") };
 
-  if (formData.get("intent") === "result") {
+  const intent = formData.get("intent");
+
+  if (intent !== "result" && intent !== "candidate") {
+    const subjectErrors = subject.success ? {} : z.flattenError(subject.error).fieldErrors;
+    return { success: false, fieldErrors: { ...subjectErrors, intent: ["اختر نوع الحفظ"] } };
+  }
+
+  if (intent === "result") {
     const parsed = merge(
       resultSchema.safeParse({
         ...common,

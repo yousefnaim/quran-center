@@ -130,6 +130,28 @@ describe("parseExamRecordForm", () => {
   });
 });
 
+describe("impossible dates and unknown intent", () => {
+  it("rejects an impossible nomination date", () => {
+    const parsed = parseNominationForm(form({ studentIds: [STUDENT], juzCount: "5", examDate: "2026-02-30" }), "juz");
+    expect(!parsed.success && parsed.fieldErrors.examDate).toEqual(["تاريخ غير صالح"]);
+  });
+
+  it("rejects an impossible result date", () => {
+    const parsed = parseExamRecordForm(
+      form({ intent: "result", juzCount: "5", examDate: "2026-04-31", score: "70", status: "passed", grade: "good" }),
+      "juz",
+    );
+    expect(!parsed.success && Object.keys(parsed.fieldErrors)).toEqual(["examDate"]);
+  });
+
+  it("rejects a record form without a valid intent", () => {
+    const missing = parseExamRecordForm(form({ juzCount: "5", score: "90" }), "juz");
+    const unknown = parseExamRecordForm(form({ intent: "other", juzCount: "5" }), "juz");
+    expect(!missing.success && missing.fieldErrors.intent).toEqual(["اختر نوع الحفظ"]);
+    expect(unknown.success).toBe(false);
+  });
+});
+
 describe("examSubjectKey", () => {
   it("treats spacing differences in a free-text subject as the same exam", () => {
     const a = examSubjectKey("t", { juz_count: null, tajweed_course_id: null, subject: "سورة  البقرة " });
