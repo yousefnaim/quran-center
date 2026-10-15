@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { formatExamSubject, formatJuzCount, formatStudentCount, nominationMessage } from "./format";
+import {
+  formatExamSubject,
+  formatJuzCount,
+  formatRecordCount,
+  formatResultCount,
+  formatStudentCount,
+  nominationMessage,
+} from "./format";
 
 describe("formatJuzCount", () => {
   it.each([
@@ -23,6 +30,31 @@ describe("formatStudentCount", () => {
     [12, "12 طالباً"],
   ])("%i → %s", (n, text) => {
     expect(formatStudentCount(n)).toBe(text);
+  });
+});
+
+describe("formatRecordCount", () => {
+  it.each([
+    [0, "لا سجلات"],
+    [1, "سجل واحد"],
+    [2, "سجلان"],
+    [3, "3 سجلات"],
+    [10, "10 سجلات"],
+    [11, "11 سجلاً"],
+  ])("%i → %s", (n, text) => {
+    expect(formatRecordCount(n)).toBe(text);
+  });
+});
+
+describe("formatResultCount", () => {
+  it.each([
+    [1, "نتيجة واحدة"],
+    [2, "نتيجتين"],
+    [3, "3 نتائج"],
+    [10, "10 نتائج"],
+    [11, "11 نتيجة"],
+  ])("%i → %s", (n, text) => {
+    expect(formatResultCount(n)).toBe(text);
   });
 });
 

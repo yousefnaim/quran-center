@@ -180,7 +180,12 @@ function NominateForm({
           <DatePicker id="nominate-date" name="examDate" {...invalidProps("nominate-date", errorFor("examDate"))} />
         </FormField>
 
-        <FormField id="nominate-notes" label="ملاحظة (اختياري)" error={errorFor("notes")}>
+        <FormField
+          id="nominate-notes"
+          label="ملاحظة (اختياري)"
+          error={errorFor("notes")}
+          description="تظهر للطالب في صفحته"
+        >
           <Textarea
             id="nominate-notes"
             name="notes"

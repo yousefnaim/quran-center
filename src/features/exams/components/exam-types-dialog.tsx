@@ -26,6 +26,7 @@ import { useFormAction } from "@/hooks/use-form-action";
 import { EXAM_SCOPE_LABELS, EXAM_SCOPE_VALUES } from "@/lib/labels";
 import { createExamTypeAction, deleteExamTypeAction, setExamTypeActiveAction, updateExamTypeAction } from "../actions";
 import type { ExamScope, ExamTypeItem } from "../types";
+import { formatRecordCount } from "../format";
 import { ExamScopeBadge } from "./exam-badges";
 
 const SCOPE_HINTS: Record<ExamScope, string> = {
@@ -33,6 +34,19 @@ const SCOPE_HINTS: Record<ExamScope, string> = {
   tajweed: "يرتبط كل سجل بإحدى دورات الأحكام.",
   general: "يُكتب المقرّر نصاً حراً لكل طالب.",
 };
+
+/** «لا سجلات»، «سجلان»، «5 سجلات» — digits stay left-to-right and tabular. */
+function RecordCount({ count }: { count: number }) {
+  if (count < 3) return <>{formatRecordCount(count)}</>;
+  return (
+    <>
+      <span dir="ltr" className="tabular">
+        {count}
+      </span>{" "}
+      {formatRecordCount(count).replace(/^d+s/, "")}
+    </>
+  );
+}
 
 export function ExamTypesDialog({ types, trigger }: { types: ExamTypeItem[]; trigger: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -103,8 +117,11 @@ function ExamTypeRow({ type, onEdit }: { type: ExamTypeItem; onEdit: () => void 
           {!type.is_active && <Badge variant="secondary">معطّل</Badge>}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          علامة النجاح <span className="tabular font-semibold text-foreground">{type.pass_mark}</span> ·{" "}
-          <span className="tabular">{type.record_count}</span> سجل
+          علامة النجاح{" "}
+          <span dir="ltr" className="tabular font-semibold text-foreground">
+            {type.pass_mark}
+          </span>{" "}
+          · <RecordCount count={type.record_count} />
         </p>
       </div>
       <div className="flex items-center gap-1">

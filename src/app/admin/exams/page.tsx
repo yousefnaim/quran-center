@@ -1,9 +1,9 @@
-import { FlagIcon, GraduationCapIcon, ListChecksIcon } from "lucide-react";
+import { FlagIcon, GraduationCapIcon, ListChecksIcon, PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { ExamStatsRow } from "@/features/exams/components/exam-stats";
 import { ExamTypesDialog } from "@/features/exams/components/exam-types-dialog";
 import { ExamsTable } from "@/features/exams/components/exams-table";
@@ -83,6 +83,17 @@ export default async function AdminExamsPage({ searchParams }: PageProps<"/admin
               الأحكام، ثم رشّح الطلاب.
             </EmptyDescription>
           </EmptyHeader>
+          <EmptyContent>
+            <ExamTypesDialog
+              types={types}
+              trigger={
+                <Button variant="gold">
+                  <PlusIcon data-icon="inline-start" />
+                  أضف أول نوع
+                </Button>
+              }
+            />
+          </EmptyContent>
         </Empty>
       ) : (
         <>

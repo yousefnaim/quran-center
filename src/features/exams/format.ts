@@ -15,6 +15,23 @@ export function formatStudentCount(count: number): string {
   return `${count} طالباً`;
 }
 
+/** «لا سجلات»، «سجل واحد»، «سجلان»، «5 سجلات»، «15 سجلاً». */
+export function formatRecordCount(count: number): string {
+  if (count === 0) return "لا سجلات";
+  if (count === 1) return "سجل واحد";
+  if (count === 2) return "سجلان";
+  if (count <= 10) return `${count} سجلات`;
+  return `${count} سجلاً`;
+}
+
+/** «نتيجة واحدة»، «نتيجتين»، «5 نتائج»، «15 نتيجة» (for use after «من»). */
+export function formatResultCount(count: number): string {
+  if (count === 1) return "نتيجة واحدة";
+  if (count === 2) return "نتيجتين";
+  if (count <= 10) return `${count} نتائج`;
+  return `${count} نتيجة`;
+}
+
 /** What a record examines, in words. */
 export function formatExamSubject(
   scope: ExamScope,

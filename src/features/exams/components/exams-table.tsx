@@ -186,8 +186,8 @@ export function ExamsTable({
                   <ExamDate record={record} />
                 </dd>
               </div>
-              {record.notes && <p className="col-span-2 border-t pt-2 text-muted-foreground">{record.notes}</p>}
             </dl>
+            {record.notes && <p className="mt-2 border-t pt-2 text-xs text-muted-foreground">{record.notes}</p>}
           </article>
         )}
       />

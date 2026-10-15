@@ -48,8 +48,7 @@ export default async function TeacherExamsPage({ searchParams }: PageProps<"/tea
         count={records.length}
         description="ترشيحات طلابك ونتائجهم، وطلب ترشيح طلاب جدد للإدارة"
         actions={
-          activeTypes.length > 0 &&
-          students.length > 0 && (
+          activeTypes.length > 0 && students.length > 0 ? (
             <NominateDialog
               mode="teacher"
               types={activeTypes}
@@ -63,6 +62,15 @@ export default async function TeacherExamsPage({ searchParams }: PageProps<"/tea
                 </Button>
               }
             />
+          ) : (
+            <Button
+              variant="gold"
+              disabled
+              title={activeTypes.length === 0 ? "لم تحدد الإدارة أنواع اختبارات بعد" : "لا يوجد طلاب في حلقاتك"}
+            >
+              <FlagIcon data-icon="inline-start" />
+              طلب ترشيح
+            </Button>
           )
         }
       />

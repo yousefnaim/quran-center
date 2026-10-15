@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useFormAction } from "@/hooks/use-form-action";
+import { todayStamp } from "@/lib/format";
 import { EXAM_GRADE_LABELS, EXAM_GRADE_VALUES } from "@/lib/labels";
 import { normalizeDigits } from "@/lib/national-id";
 import { deleteExamAction, saveExamRecordAction } from "../actions";
@@ -118,6 +119,7 @@ function RecordForm({ record, courses, onDone }: { record: ExamRecord; courses: 
             name="examDate"
             value={examDate}
             onValueChange={setExamDate}
+            max={intent === "result" ? todayStamp() : undefined}
             {...invalidProps("record-date", errorFor("examDate"))}
           />
         </FormField>
@@ -184,7 +186,13 @@ function RecordForm({ record, courses, onDone }: { record: ExamRecord; courses: 
           </>
         )}
 
-        <FormField id="record-notes" label="ملاحظات (اختياري)" error={errorFor("notes")} className="sm:col-span-2">
+        <FormField
+          id="record-notes"
+          label="ملاحظات (اختياري)"
+          error={errorFor("notes")}
+          description="تظهر للطالب في صفحته"
+          className="sm:col-span-2"
+        >
           <Textarea
             id="record-notes"
             name="notes"

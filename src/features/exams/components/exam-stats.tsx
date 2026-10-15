@@ -2,6 +2,7 @@ import { ClockIcon, FlagIcon, PercentIcon, TrophyIcon } from "lucide-react";
 
 import { StatCard } from "@/components/shared/stat-card";
 import { cn } from "@/lib/utils";
+import { formatResultCount } from "../format";
 import { passRate } from "../stats";
 import type { ExamStatCounts } from "../types";
 
@@ -21,7 +22,7 @@ export function ExamStatsRow({ stats }: { stats: ExamStatCounts }) {
         value={rate === null ? "—" : `${rate}%`}
         icon={PercentIcon}
         tone="brand"
-        hint={results ? `من ${results} نتيجة` : "لا توجد نتائج بعد"}
+        hint={results ? `من ${formatResultCount(results)}` : "لا توجد نتائج بعد"}
       />
       {stats.pending !== null && (
         <StatCard

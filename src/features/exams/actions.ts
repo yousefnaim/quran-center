@@ -142,15 +142,16 @@ export async function nominateStudentsAction(_prev: ActionResult | null, formDat
   const { studentIds, examDate, notes, ...subject } = parsed.data;
 
   // Skip students who already hold an open record for this exam (the unique index is the final guard).
+  const unique = [...new Set(studentIds)];
   const { data: open, error: openError } = await supabase
     .from("student_exams")
     .select("student_id, exam_type_id, juz_count, tajweed_course_id, subject")
     .eq("exam_type_id", type.id)
+    .in("student_id", unique)
     .in("status", ["requested", "candidate"]);
   if (openError) return actionError(dbErrorMessage(openError));
   const key = examSubjectKey(type.id, subject);
   const taken = new Set(open.filter((r) => examSubjectKey(r.exam_type_id, r) === key).map((r) => r.student_id));
-  const unique = [...new Set(studentIds)];
   const fresh = unique.filter((id) => !taken.has(id));
   if (fresh.length === 0) {
     return actionError(INVALID_INPUT, { studentIds: ["كل الطلاب المحددين مرشّحون مسبقاً لهذا الاختبار"] });

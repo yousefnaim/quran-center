@@ -1,9 +1,10 @@
 import { BanIcon, CircleCheckBigIcon, CircleXIcon, ClockIcon, FlagIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { formatNumber } from "@/lib/format";
 import { EXAM_GRADE_LABELS, EXAM_SCOPE_LABELS, EXAM_STATUS_LABELS } from "@/lib/labels";
 import type { ExamGrade, ExamScope, ExamStatus } from "../types";
+
+const scoreFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 const STATUS_STYLES = {
   requested: { variant: "warning", icon: ClockIcon },
@@ -33,7 +34,7 @@ export function ExamScore({ score, grade }: { score: number | null; grade: ExamG
   return (
     <span className="inline-flex items-center gap-1.5">
       <span dir="ltr" className="tabular font-semibold">
-        {formatNumber(score)}
+        {scoreFormatter.format(score)}
       </span>
       {grade && <Badge variant="outline">{EXAM_GRADE_LABELS[grade]}</Badge>}
     </span>
