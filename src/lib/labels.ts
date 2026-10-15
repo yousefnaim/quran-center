@@ -90,3 +90,37 @@ export const TAJWEED_STATUS_LABELS: Record<TajweedCourseStatus, string> = {
   active: "جارية",
   finished: "منتهية",
 };
+
+type ExamScope = Database["public"]["Enums"]["exam_scope"];
+type ExamStatus = Database["public"]["Enums"]["exam_status"];
+type ExamGrade = Database["public"]["Enums"]["exam_grade"];
+
+export const EXAM_SCOPE_VALUES = ["juz", "tajweed", "general"] as const satisfies readonly ExamScope[];
+
+export const EXAM_SCOPE_LABELS: Record<ExamScope, string> = {
+  juz: "أجزاء",
+  tajweed: "أحكام",
+  general: "عام",
+};
+
+export const EXAM_STATUS_LABELS: Record<ExamStatus, string> = {
+  requested: "بانتظار الاعتماد",
+  candidate: "مرشّح",
+  passed: "ناجح",
+  failed: "راسب",
+  rejected: "مرفوض",
+};
+
+export const EXAM_GRADE_VALUES = [
+  "excellent",
+  "very_good",
+  "good",
+  "acceptable",
+] as const satisfies readonly ExamGrade[];
+
+export const EXAM_GRADE_LABELS: Record<ExamGrade, string> = {
+  excellent: "ممتاز",
+  very_good: "جيد جداً",
+  good: "جيد",
+  acceptable: "مقبول",
+};
