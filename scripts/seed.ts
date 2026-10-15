@@ -3,7 +3,7 @@
  * Supabase Admin API, because auth users cannot be created from plain SQL.
  *
  *   npm run seed:admin          # admin only, from ADMIN_* env vars
- *   npm run seed:demo           # admin + demo halaqat, teachers, students, a supervisor and a tajweed course
+ *   npm run seed:demo           # admin + demo halaqat, teachers, students, a supervisor, a tajweed course and exams
  */
 import { createClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
@@ -109,6 +109,7 @@ async function seedDemo() {
 
   await ensureStaff("supervisor", "450000001", "عبد الرحمن يوسف أبو ريا", "supervisor123");
   await seedTajweedCourse(teacherIds[0]);
+  await seedExams();
 
   const { data: pending } = await supabase
     .from("registration_requests")
@@ -167,6 +168,85 @@ async function seedTajweedCourse(teacherId: string | undefined) {
     .insert((students ?? []).map((s) => ({ course_id: course.id, student_id: s.id })));
   if (enrollError) throw enrollError;
   console.log(`✓ tajweed course with ${students?.length ?? 0} students`);
+}
+
+/** Two exam types with a few nominations and results for the demo students. */
+async function seedExams() {
+  const { data: existing } = await supabase
+    .from("exam_types")
+    .select("id")
+    .eq("name", "الاختبار المركزي")
+    .maybeSingle();
+  if (existing) {
+    console.log("• exams already exist");
+    return;
+  }
+
+  const { data: types, error } = await supabase
+    .from("exam_types")
+    .insert([
+      { name: "الاختبار المركزي", scope: "juz", pass_mark: 60, description: "اختبار الحفظ المعتمد بين المراكز" },
+      { name: "اختبار الأحكام", scope: "tajweed", pass_mark: 70 },
+    ])
+    .select("id, scope");
+  if (error) throw error;
+  const juzType = types.find((t) => t.scope === "juz")!;
+  const tajweedType = types.find((t) => t.scope === "tajweed")!;
+
+  const { data: students } = await supabase
+    .from("students")
+    .select("id")
+    .like("national_id", "42000%")
+    .order("national_id")
+    .limit(6);
+  const { data: course } = await supabase
+    .from("tajweed_courses")
+    .select("id")
+    .eq("name", "دورة أحكام التجويد — المستوى الأول")
+    .maybeSingle();
+
+  const ids = (students ?? []).map((s) => s.id);
+  const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  const rows: Database["public"]["Tables"]["student_exams"]["Insert"][] = [];
+  if (ids[0]) {
+    rows.push(
+      {
+        student_id: ids[0],
+        exam_type_id: juzType.id,
+        juz_count: 5,
+        status: "passed",
+        score: 94,
+        grade: "excellent",
+        exam_date: day(-30),
+      },
+      { student_id: ids[0], exam_type_id: juzType.id, juz_count: 10, status: "candidate", exam_date: day(30) },
+    );
+  }
+  if (ids[1])
+    rows.push({
+      student_id: ids[1],
+      exam_type_id: juzType.id,
+      juz_count: 5,
+      status: "failed",
+      score: 52,
+      exam_date: day(-30),
+    });
+  if (ids[2]) rows.push({ student_id: ids[2], exam_type_id: juzType.id, juz_count: 5, status: "candidate" });
+  if (ids[3] && course) {
+    rows.push({
+      student_id: ids[3],
+      exam_type_id: tajweedType.id,
+      tajweed_course_id: course.id,
+      status: "passed",
+      score: 81,
+      grade: "very_good",
+      exam_date: day(-10),
+    });
+  }
+
+  const { error: recordsError } = await supabase.from("student_exams").insert(rows);
+  if (recordsError) throw recordsError;
+  console.log(`✓ 2 exam types with ${rows.length} records`);
 }
 
 async function main() {
