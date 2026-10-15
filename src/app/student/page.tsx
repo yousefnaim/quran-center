@@ -20,6 +20,8 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/features/auth/actions";
 import { requireRole } from "@/features/auth/session";
+import { StudentExams } from "@/features/exams/components/student-exams";
+import { listMyExams } from "@/features/exams/queries";
 import { CancelEditButton } from "@/features/profile-edits/components/cancel-edit-button";
 import { EditProfileDialog } from "@/features/profile-edits/components/edit-profile-dialog";
 import { EditableInfoRow, InfoRow, ProfileSection } from "@/features/profile-edits/components/profile-section";
@@ -111,10 +113,11 @@ function ProgressCard({
 
 export default async function StudentHomePage() {
   const user = await requireRole("student");
-  const [profile, tajweedCourses, attendance] = await Promise.all([
+  const [profile, tajweedCourses, attendance, exams] = await Promise.all([
     getMyStudentProfile(user.id),
     getMyTajweedCourses(),
     getMyAttendance(),
+    listMyExams(),
   ]);
 
   const request = profile?.latestRequest ?? null;
@@ -277,6 +280,7 @@ export default async function StudentHomePage() {
             </section>
 
             <StudentTajweedCourses courses={tajweedCourses} />
+            <StudentExams records={exams} />
             <PersonalAttendanceHistory rows={attendance} role="student" />
 
             <div className="grid gap-6 lg:grid-cols-2">
@@ -307,7 +311,7 @@ export default async function StudentHomePage() {
             <CenterSocialLinks />
 
             <p className="text-center text-xs text-muted-foreground">
-              رقم الهوية والحلقة ومعلومات الحفظ تُحدَّث من قبل المحفّظ وإدارة المركز.
+              رقم الهوية والحلقة ومعلومات الحفظ والاختبارات تُحدَّث من قبل المحفّظ وإدارة المركز.
             </p>
           </>
         )}
